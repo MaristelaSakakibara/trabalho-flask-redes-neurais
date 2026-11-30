@@ -1,0 +1,292 @@
+"""Aplicação Web Flask para Treinamento e Análise de Redes Neurais (Perceptron, MLP, CNN).
+
+Disciplina: Aprendizado de Máquina (PEPAPRM)
+Atende aos Requisitos RF1 até RF12 e seções 6 a 10 do enunciado.
+"""
+
+import os
+import traceback
+from flask import Flask, render_template, request, send_file, jsonify
+from werkzeug.utils import secure_filename
+
+import dados
+import modelos
+import graficos
+
+app = Flask(__name__)
+app.config['SECRET_KEY'] = 'chave-secreta-trabalho-integrador-aprm'
+app.config['UPLOAD_FOLDER'] = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'uploads')
+app.config['MAX_CONTENT_LENGTH'] = 32 * 1024 * 1024  # Limite de 32MB para upload
+
+os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+
+
+@app.route('/', methods=['GET', 'POST'])
+def index():
+    resultado = None
+    erro = None
+
+    # Parâmetros padrão do formulário
+    config = {
+        'modelo': 'perceptron',
+        'base': 'plantas',
+        'ativacao': 'sigmoide',
+        'taxa_aprendizado': 0.1,
+        'epocas': 50,
+        'batch_size': 16,
+        'teste_prop': 0.25,
+        'semente': 42,
+        'camadas_ocultas': '32',
+        'num_filtros': 8,
+        'kernel_size': 3,
+        'feat_x': 0,
+        'feat_y': 1,
+    }
+
+    if request.method == 'POST':
+        try:
+            # Captura dados enviados pelo formulário
+            modelo_tipo = request.form.get('modelo', 'perceptron').lower()
+            base_nome = request.form.get('base', 'plantas').lower()
+            ativacao = request.form.get('ativacao', 'sigmoide').lower()
+
+            taxa_aprendizado = float(request.form.get('taxa_aprendizado', 0.1))
+            epocas = int(request.form.get('epocas', 50))
+            batch_size = int(request.form.get('batch_size', 16))
+            teste_prop = float(request.form.get('teste_prop', 0.25))
+            semente = int(request.form.get('semente', 42))
+
+            camadas_str = request.form.get('camadas_ocultas', '32')
+            num_filtros = int(request.form.get('num_filtros', 8))
+            kernel_size = int(request.form.get('kernel_size', 3))
+
+            feat_x = int(request.form.get('feat_x', 0))
+            feat_y = int(request.form.get('feat_y', 1))
+
+            # Atualiza config para manter preenchido na tela
+            config.update({
+                'modelo': modelo_tipo,
+                'base': base_nome,
+                'ativacao': ativacao,
+                'taxa_aprendizado': taxa_aprendizado,
+                'epocas': epocas,
+                'batch_size': batch_size,
+                'teste_prop': teste_prop,
+                'semente': semente,
+                'camadas_ocultas': camadas_str,
+                'num_filtros': num_filtros,
+                'kernel_size': kernel_size,
+                'feat_x': feat_x,
+                'feat_y': feat_y,
+            })
+
+            # Processamento de Upload de CSV (RF2)
+            caminho_upload = None
+            if base_nome == 'upload':
+                if 'arquivo_csv' not in request.files:
+                    raise dados.DadosInvalidosError("Nenhum arquivo CSV foi enviado no campo de upload.")
+                arquivo = request.files['arquivo_csv']
+                if arquivo.filename == '':
+                    raise dados.DadosInvalidosError("Arquivo não selecionado para upload.")
+                if not arquivo.filename.lower().endswith('.csv'):
+                    raise dados.DadosInvalidosError("O arquivo enviado deve possuir extensão .csv.")
+
+                nome_seguro = secure_filename(arquivo.filename)
+                caminho_upload = os.path.join(app.config['UPLOAD_FOLDER'], nome_seguro)
+                arquivo.save(caminho_upload)
+
+            # Carregamento e Pré-processamento sem vazamento de dados (RF2, RF5)
+            dados_carregados = dados.carregar_base(
+                nome_base=base_nome,
+                arquivo_upload=caminho_upload,
+                teste_prop=teste_prop,
+                semente=semente
+            )
+
+            # Validação rigorosa de compatibilidade (RF12)
+            dados.validar_compatibilidade(
+                modelo=modelo_tipo,
+                tipo_base=dados_carregados['tipo_base'],
+                ativacao=ativacao,
+                epocas=epocas
+            )
+
+            # Instanciação e Treinamento do Modelo Escolhido (RF1, RF3, RF4)
+            X_train = dados_carregados['X_train']
+            y_train = dados_carregados['y_train']
+            X_test = dados_carregados['X_test']
+            y_test = dados_carregados['y_test']
+
+            if modelo_tipo == 'perceptron':
+                modelo_instancia = modelos.PerceptronNumPy(
+                    taxa_aprendizado=taxa_aprendizado,
+                    epocas=epocas,
+                    batch_size=batch_size,
+                    ativacao=ativacao,
+                    semente=semente
+                )
+                modelo_instancia.fit(X_train, y_train, X_test, y_test)
+                y_pred = modelo_instancia.predict(X_test)
+                historico_pesos = modelo_instancia.historico_pesos
+                historico_bias = modelo_instancia.historico_bias
+
+            elif modelo_tipo == 'mlp':
+                # Converte string '32, 16' em tupla de inteiros (32, 16)
+                camadas = [int(c.strip()) for c in camadas_str.split(',') if c.strip().isdigit()]
+                if not camadas:
+                    camadas = [32]
+
+                modelo_instancia = modelos.MLPModel(
+                    camadas_ocultas=camadas,
+                    taxa_aprendizado=taxa_aprendizado,
+                    epocas=epocas,
+                    batch_size=batch_size,
+                    ativacao=ativacao,
+                    semente=semente
+                )
+                modelo_instancia.fit(X_train, y_train, X_test, y_test)
+                y_pred = modelo_instancia.predict(X_test)
+                historico_pesos = modelo_instancia.historico_pesos
+                historico_bias = modelo_instancia.historico_bias
+
+            elif modelo_tipo == 'cnn':
+                modelo_instancia = modelos.CNNModel(
+                    num_filtros=num_filtros,
+                    kernel_size=kernel_size,
+                    taxa_aprendizado=taxa_aprendizado,
+                    epocas=epocas,
+                    batch_size=batch_size,
+                    ativacao=ativacao,
+                    semente=semente
+                )
+                modelo_instancia.fit(X_train, y_train, X_test, y_test)
+                y_pred = modelo_instancia.predict(X_test)
+                historico_pesos = modelo_instancia.historico_pesos_conv
+                historico_bias = modelo_instancia.historico_bias_conv
+
+            # Métricas Finais (RF7)
+            acc_treino_final = modelo_instancia.historico_acuracia_treino[-1]
+            acc_teste_final = modelo_instancia.historico_acuracia_teste[-1] if modelo_instancia.historico_acuracia_teste else 0.0
+            perda_final = modelo_instancia.historico_perda[-1]
+
+            # Geração de Gráficos e Tabelas (RF7, RF8, RF9, RF10, RF11)
+            grafico_perda_acc = graficos.gerar_grafico_perda_acuracia(
+                modelo_instancia.historico_perda,
+                modelo_instancia.historico_acuracia_treino,
+                modelo_instancia.historico_acuracia_teste
+            )
+
+            grafico_pesos = graficos.gerar_grafico_evolucao_pesos(
+                historico_pesos,
+                historico_bias,
+                modelo_tipo=modelo_tipo,
+                neuronio_idx=0
+            )
+
+            grafico_norma = graficos.gerar_grafico_norma_variacao(
+                modelo_instancia.norma_variacao_acumulada,
+                modelo_instancia.norma_variacao_passo
+            )
+
+            grafico_cm = graficos.gerar_grafico_matriz_confusao(
+                y_test,
+                y_pred,
+                nomes_classes=dados_carregados['nomes_classes']
+            )
+
+            tabela_params = graficos.construir_tabela_parametros(
+                historico_pesos,
+                historico_bias,
+                modelo_tipo=modelo_tipo,
+                neuronio_idx=0
+            )
+
+            # Visualizações Especializadas por Modelo
+            grafico_fronteira = None
+            grafico_mapa_mlp = None
+            grafico_filtros_cnn = None
+
+            if modelo_tipo == 'perceptron':
+                # Garante índices válidos para os dois atributos
+                num_feats = X_train.shape[1]
+                idx_x = min(feat_x, num_feats - 1)
+                idx_y = min(feat_y, num_feats - 1)
+                if idx_x == idx_y:
+                    idx_y = (idx_x + 1) % num_feats
+
+                grafico_fronteira = graficos.gerar_grafico_fronteira_decisao(
+                    modelo=modelo_instancia,
+                    X_train=X_train,
+                    y_train=y_train,
+                    feat_idx=(idx_x, idx_y),
+                    nomes_atributos=dados_carregados['nomes_atributos']
+                )
+
+            elif modelo_tipo == 'mlp':
+                grafico_mapa_mlp = graficos.gerar_mapa_calor_mlp(
+                    pesos_iniciais=historico_pesos[0],
+                    pesos_finais=historico_pesos[-1],
+                    camada='camada_0'
+                )
+
+            elif modelo_tipo == 'cnn':
+                grafico_filtros_cnn = graficos.gerar_grafico_filtros_cnn(
+                    filtros_iniciais=modelo_instancia.filtros_iniciais,
+                    filtros_finais=modelo_instancia.filtros_finais
+                )
+
+            # Estrutura completa de resultado para o template
+            resultado = {
+                'modelo': modelo_tipo.upper(),
+                'base_resumo': dados_carregados['resumo'],
+                'acc_treino': f"{acc_treino_final * 100:.2f}%",
+                'acc_teste': f"{acc_teste_final * 100:.2f}%",
+                'perda_final': f"{perda_final:.4f}",
+                'total_epocas': epocas,
+                'grafico_perda_acc': grafico_perda_acc,
+                'grafico_pesos': grafico_pesos,
+                'grafico_norma': grafico_norma,
+                'grafico_cm': grafico_cm,
+                'tabela_params': tabela_params,
+                'grafico_fronteira': grafico_fronteira,
+                'grafico_mapa_mlp': grafico_mapa_mlp,
+                'grafico_filtros_cnn': grafico_filtros_cnn,
+                'nomes_atributos': dados_carregados['nomes_atributos'],
+                'tipo_base': dados_carregados['tipo_base'],
+            }
+
+        except dados.DadosInvalidosError as e:
+            erro = str(e)
+        except Exception as e:
+            traceback.print_exc()
+            erro = f"Ocorreu um erro inesperado durante o processamento: {str(e)}"
+
+    return render_template('index.html', config=config, resultado=resultado, erro=erro)
+
+
+@app.route('/download_relatorio', methods=['GET'])
+def download_relatorio():
+    """Permite download direto do relatório em PDF pelo usuário."""
+    caminho_relatorio = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'relatorio_trabalho_integrador.pdf')
+    if os.path.exists(caminho_relatorio):
+        return send_file(caminho_relatorio, as_attachment=True, download_name='relatorio_trabalho_integrador.pdf')
+    return "Relatório PDF ainda não gerado.", 404
+
+
+@app.route('/api/atributos', methods=['GET'])
+def api_atributos():
+    """Endpoint para preencher dinamicamente a lista de atributos da base no frontend."""
+    base_nome = request.args.get('base', 'plantas').lower()
+    try:
+        dados_carregados = dados.carregar_base(nome_base=base_nome, teste_prop=0.25)
+        return jsonify({
+            'status': 'sucesso',
+            'atributos': dados_carregados['nomes_atributos'],
+            'tipo': dados_carregados['tipo_base']
+        })
+    except Exception as e:
+        return jsonify({'status': 'erro', 'mensagem': str(e)}), 400
+
+
+if __name__ == '__main__':
+    app.run(debug=True, host='0.0.0.0', port=5000)
