@@ -1,14 +1,14 @@
 /**
- * Lógica Interativa da Aplicação de Redes Neurais (Flask)
- * Gerencia validações dinâmicas de modelo, ativações, seleção de atributos e carregamento.
+ * NEURAL LAB — Lógica Interativa e Experiência do Usuário
+ * Plataforma de Experimentação e Análise de Redes Neurais (Flask)
  */
 
-// Mapeamento de funções de ativação válidas por modelo (RF3, Seção 5)
+// Mapeamento rigoroso de funções de ativação por modelo (RF3, Seção 5)
 const ATIVACOES_POR_MODELO = {
     perceptron: [
-        { valor: 'sigmoide', label: 'Sigmoide (Regra Delta - Gradiente)', padrao: true },
-        { valor: 'degrau', label: 'Degrau Bipolar/Binário (Regra de Hebb/Rosenblatt Clássica)' },
-        { valor: 'tanh', label: 'Tangente Hiperbólica (Regra Delta - [-1, 1])' }
+        { valor: 'sigmoide', label: 'Sigmoide (Regra Delta — Derivada Contínua)', padrao: true },
+        { valor: 'degrau', label: 'Degrau Bipolar (Regra de Hebb/Rosenblatt Clássica)' },
+        { valor: 'tanh', label: 'Tangente Hiperbólica (Regra Delta — [-1, +1])' }
     ],
     mlp: [
         { valor: 'relu', label: 'ReLU (Unidade Linear Retificada)', padrao: true },
@@ -25,15 +25,19 @@ const ATIVACOES_POR_MODELO = {
 };
 
 function atualizarInterfaceModelo() {
-    const modelo = document.getElementById('modelo').value;
+    const selModelo = document.getElementById('modelo');
+    if (!selModelo) return;
+
+    const modelo = selModelo.value;
     const selectAtivacao = document.getElementById('ativacao');
     const hintAtivacao = document.getElementById('hint-ativacao');
     const secaoPerceptron = document.getElementById('secao-perceptron');
     const secaoMLP = document.getElementById('secao-mlp');
     const secaoCNN = document.getElementById('secao-cnn');
     const selectBase = document.getElementById('base');
+    const hintModeloDesc = document.getElementById('hint-modelo-desc');
 
-    // Atualiza opções do select de ativação
+    // Popula opções de ativação válidas
     const opcoes = ATIVACOES_POR_MODELO[modelo] || [];
     selectAtivacao.innerHTML = '';
     
@@ -47,24 +51,27 @@ function atualizarInterfaceModelo() {
         selectAtivacao.appendChild(optionEl);
     });
 
-    // Exibe ou oculta seções específicas de cada modelo
+    // Alterna visibilidade dos blocos específicos
     if (modelo === 'perceptron') {
         secaoPerceptron.style.display = 'block';
         secaoMLP.style.display = 'none';
         secaoCNN.style.display = 'none';
-        hintAtivacao.textContent = 'Degrau usa Hebb; Sigmoide e Tanh usam a Regra Delta com derivada.';
+        hintAtivacao.textContent = 'Degrau usa atualização discreta (Hebb); Sigmoide e Tanh usam a Regra Delta com derivada.';
+        hintModeloDesc.textContent = 'Implementação própria exclusivamente em NumPy (sem scikit-learn).';
     } else if (modelo === 'mlp') {
         secaoPerceptron.style.display = 'none';
         secaoMLP.style.display = 'block';
         secaoCNN.style.display = 'none';
-        hintAtivacao.textContent = 'Degrau não é permitido no MLP pois derivada nula impede o gradiente.';
+        hintAtivacao.textContent = 'O degrau não é permitido no MLP pois sua derivada nula impede a retropropagação (backprop).';
+        hintModeloDesc.textContent = 'Perceptron Multicamadas em PyTorch com topologia e neurônios configuráveis.';
     } else if (modelo === 'cnn') {
         secaoPerceptron.style.display = 'none';
         secaoMLP.style.display = 'none';
         secaoCNN.style.display = 'block';
-        hintAtivacao.textContent = 'Camada Conv2D -> Ativação -> Pooling -> Camada Densa Softmax.';
+        hintAtivacao.textContent = 'Conv2D -> Ativação -> Pooling -> Camada Densa Softmax.';
+        hintModeloDesc.textContent = 'Rede Convolucional funcional para imagens 2D (Dígitos 8x8) com visualização de filtros.';
         
-        // Se a base não for imagem (digits), sugere ou ajusta para digits
+        // Sugere base de imagens se base tabular estiver selecionada
         if (selectBase.value !== 'digits') {
             selectBase.value = 'digits';
             atualizarInterfaceBase();
@@ -73,23 +80,25 @@ function atualizarInterfaceModelo() {
 }
 
 function atualizarInterfaceBase() {
-    const base = document.getElementById('base').value;
-    const modelo = document.getElementById('modelo').value;
+    const selBase = document.getElementById('base');
+    const selModelo = document.getElementById('modelo');
+    if (!selBase || !selModelo) return;
+
+    const base = selBase.value;
+    const modelo = selModelo.value;
     const grupoUpload = document.getElementById('grupo-upload');
 
-    // Gerencia exibição do campo de upload de arquivo
     if (base === 'upload') {
         grupoUpload.style.display = 'block';
     } else {
         grupoUpload.style.display = 'none';
     }
 
-    // Alerta se usuário tentar usar CNN com base tabular
     if (modelo === 'cnn' && base !== 'digits') {
-        alert("Aviso: A rede convolucional (CNN) requer dados com estrutura espacial 2D (imagens, ex.: Dígitos 8x8).");
+        alert("Aviso Científico: A Rede Convolucional (CNN) requer matrizes bidimensionais (imagens, ex.: Dígitos 8x8). Para dados tabulares unidimensionais, utilize o Perceptron ou o MLP.");
     }
 
-    // Carrega atributos da base para os seletores de fronteira do Perceptron
+    // Carrega dinamicamente a lista de atributos para os seletores 2D da fronteira
     if (base !== 'upload') {
         fetch(`/api/atributos?base=${base}`)
             .then(res => res.json())
@@ -129,31 +138,72 @@ function popularSeletoresAtributos(atributos) {
 }
 
 function trocarAba(evt, idAba) {
-    const tabContents = document.querySelectorAll('.tab-content');
-    tabContents.forEach(content => content.classList.remove('active'));
+    const tabPanes = document.querySelectorAll('.tab-pane');
+    tabPanes.forEach(pane => pane.classList.remove('active'));
 
-    const tabBtns = document.querySelectorAll('.tab-btn');
-    tabBtns.forEach(btn => btn.classList.remove('active'));
+    const tabLinks = document.querySelectorAll('.nl-tab-link');
+    tabLinks.forEach(link => link.classList.remove('active'));
 
-    const abaAtiva = document.getElementById(idAba);
-    if (abaAtiva) {
-        abaAtiva.classList.add('active');
+    const targetPane = document.getElementById(idAba);
+    if (targetPane) {
+        targetPane.classList.add('active');
     }
+
     if (evt && evt.currentTarget) {
         evt.currentTarget.classList.add('active');
+    } else {
+        // Encontra o botão correspondente se chamado por outro elemento
+        tabLinks.forEach(link => {
+            if (link.getAttribute('onclick') && link.getAttribute('onclick').includes(idAba)) {
+                link.classList.add('active');
+            }
+        });
+    }
+
+    // Rolagem suave até a área de resultados se estiver abaixo
+    const resultsSec = document.getElementById('workbench-results');
+    if (resultsSec) {
+        resultsSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 }
 
-// Intercepta envio do formulário para exibir animação de treino e prevenir envios múltiplos
+function focarConfig(evt) {
+    if (evt) evt.preventDefault();
+    const configSec = document.getElementById('workbench-config');
+    if (configSec) {
+        configSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}
+
+// Animação dos Circular Progress Rings (Gauges)
+function animarCircularGauges() {
+    const gauges = document.querySelectorAll('.gauge-progress');
+    const circunferencia = 2 * Math.PI * 38; // r = 38 -> ~238.76
+
+    gauges.forEach(gauge => {
+        const percentStr = gauge.getAttribute('data-percent') || '0';
+        const valorNumerico = parseFloat(percentStr.replace('%', '')) || 0;
+        const offset = circunferencia * (1 - (valorNumerico / 100));
+
+        // Animação com delay sutil para percepção visual refinada
+        setTimeout(() => {
+            gauge.style.strokeDashoffset = offset;
+        }, 150);
+    });
+}
+
+// Inicialização e Listeners
 document.addEventListener('DOMContentLoaded', () => {
     atualizarInterfaceModelo();
     atualizarInterfaceBase();
+    animarCircularGauges();
 
     const form = document.getElementById('form-treino');
     const btnTreinar = document.getElementById('btn-treinar');
     const overlay = document.getElementById('loading-overlay');
     const btnSpinner = document.getElementById('btn-spinner');
-    const btnText = document.querySelector('.btn-text');
+    const btnLabel = document.querySelector('.btn-label');
+    const btnIcon = document.querySelector('.btn-icon');
 
     if (form) {
         form.addEventListener('submit', (e) => {
@@ -162,14 +212,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (base === 'upload' && (!uploadInput.files || uploadInput.files.length === 0)) {
                 e.preventDefault();
-                alert("Por favor, selecione um arquivo CSV para realizar o upload.");
+                alert("Por favor, selecione um arquivo CSV no campo de upload.");
                 return;
             }
 
-            // Exibe overlay e estado de carregamento
+            // Ativa o estado de carregamento
             if (overlay) overlay.style.display = 'flex';
             if (btnSpinner) btnSpinner.style.display = 'inline-block';
-            if (btnText) btnText.textContent = 'Treinando...';
+            if (btnIcon) btnIcon.style.display = 'none';
+            if (btnLabel) btnLabel.textContent = 'Treinando...';
             btnTreinar.disabled = true;
         });
     }

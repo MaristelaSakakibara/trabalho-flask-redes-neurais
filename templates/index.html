@@ -3,391 +3,663 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Laboratório de Redes Neurais | Aprendizado de Máquina</title>
+    <title>Neural Lab — Plataforma de Experimentação e Análise de Redes Neurais</title>
+    <!-- Fontes Modernas: Inter e Manrope -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-<body>
-    <!-- Cabeçalho Acadêmico -->
-    <header class="app-header">
-        <div class="header-container">
-            <div class="header-info">
-                <span class="header-tag">PEPAPRM • Trabalho Integrador</span>
-                <h1 class="header-title">Laboratório de Redes Neurais Artificiais</h1>
-                <p class="header-subtitle">Treinamento, Análise e Rastreamento de Parâmetros: Perceptron, MLP e CNN</p>
+<body class="neural-lab-app">
+
+    <!-- Container Geral com Barra Lateral e Conteúdo -->
+    <div class="app-layout">
+
+        <!-- ========================================================= -->
+        <!-- 1. BARRA LATERAL DE NAVEGAÇÃO (SIDEBAR)                   -->
+        <!-- ========================================================= -->
+        <aside class="app-sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-symbol">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="18" cy="5" r="3"></circle>
+                        <circle cx="6" cy="12" r="3"></circle>
+                        <circle cx="18" cy="19" r="3"></circle>
+                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-name">Neural Lab</span>
+                    <span class="brand-badge">PRO • PEPAPRM</span>
+                </div>
             </div>
-            <div class="header-actions">
-                <a href="{{ url_for('download_relatorio') }}" class="btn btn-secondary">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                    Baixar Relatório Técnico (PDF)
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">Plataforma</div>
+                <a href="#workbench-config" class="nav-item active" onclick="focarConfig(event)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                        <polyline points="2 17 12 22 22 17"></polyline>
+                        <polyline points="2 12 12 17 22 12"></polyline>
+                    </svg>
+                    <span>Configurar Modelo</span>
                 </a>
+                <a href="#workbench-results" class="nav-item" onclick="trocarAba(event, 'aba-metricas')">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 20V10"></path>
+                        <path d="M12 20V4"></path>
+                        <path d="M6 20v-6"></path>
+                    </svg>
+                    <span>Métricas & Matriz</span>
+                </a>
+                <a href="#workbench-results" class="nav-item" onclick="trocarAba(event, 'aba-pesos')">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="4" y1="9" x2="20" y2="9"></line>
+                        <line x1="4" y1="15" x2="20" y2="15"></line>
+                        <line x1="10" y1="3" x2="8" y2="21"></line>
+                        <line x1="16" y1="3" x2="14" y2="21"></line>
+                    </svg>
+                    <span>Ajuste de Pesos (RF9)</span>
+                </a>
+                <a href="#workbench-results" class="nav-item" onclick="trocarAba(event, 'aba-especifica')">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="2" y1="12" x2="22" y2="12"></line>
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                    </svg>
+                    <span>Visualizações Espaciais</span>
+                </a>
+
+                <div class="nav-section-label" style="margin-top: 1.5rem;">Documentação</div>
+                <a href="{{ url_for('download_relatorio') }}" class="nav-item">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    <span>Relatório Técnico (PDF)</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-status-box">
+                <div class="status-indicator">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Ambiente Pronto</span>
+                </div>
+                <div class="status-info">
+                    Python 3.12 • PyTorch + NumPy<br>
+                    Base ativa: <strong>{{ config.base.upper() }}</strong>
+                </div>
             </div>
-        </div>
-    </header>
-
-    <!-- Conteúdo Principal -->
-    <main class="main-container">
-        <!-- Coluna de Configuração / Formulário -->
-        <aside class="sidebar-panel">
-            <div class="panel-header">
-                <h2>Configuração do Experimento</h2>
-                <p>Ajuste os parâmetros de treino e arquitetura</p>
-            </div>
-
-            <form action="{{ url_for('index') }}" method="POST" enctype="multipart/form-data" id="form-treino">
-                <!-- Seção 1: Modelo -->
-                <div class="form-group">
-                    <label for="modelo" class="form-label">Modelo de Rede Neural (RF1)</label>
-                    <select name="modelo" id="modelo" class="form-control" onchange="atualizarInterfaceModelo()">
-                        <option value="perceptron" {% if config.modelo == 'perceptron' %}selected{% endif %}>Perceptron (NumPy - Camada Única)</option>
-                        <option value="mlp" {% if config.modelo == 'mlp' %}selected{% endif %}>MLP (Perceptron Multicamadas)</option>
-                        <option value="cnn" {% if config.modelo == 'cnn' %}selected{% endif %}>CNN (Rede Convolucional)</option>
-                    </select>
-                </div>
-
-                <!-- Seção 2: Base de Dados -->
-                <div class="form-group">
-                    <label for="base" class="form-label">Base de Dados (RF2)</label>
-                    <select name="base" id="base" class="form-control" onchange="atualizarInterfaceBase()">
-                        <option value="plantas" {% if config.base == 'plantas' %}selected{% endif %}>Base Exclusiva do Aluno (Plantas - 14 atributos)</option>
-                        <option value="iris" {% if config.base == 'iris' %}selected{% endif %}>Iris Dataset (3 classes, 4 atributos)</option>
-                        <option value="breast_cancer" {% if config.base == 'breast_cancer' %}selected{% endif %}>Breast Cancer (Binário, 30 atributos)</option>
-                        <option value="digits" {% if config.base == 'digits' %}selected{% endif %}>Dígitos 8x8 (Imagens, 10 classes)</option>
-                        <option value="upload" {% if config.base == 'upload' %}selected{% endif %}>Enviar arquivo CSV personalizado...</option>
-                    </select>
-                </div>
-
-                <!-- Campo de Upload CSV (visível apenas com upload) -->
-                <div class="form-group" id="grupo-upload" style="display: none;">
-                    <label for="arquivo_csv" class="form-label">Arquivo CSV (Última coluna = Classe)</label>
-                    <input type="file" name="arquivo_csv" id="arquivo_csv" class="form-control file-input" accept=".csv">
-                    <span class="form-hint">O arquivo deve conter atributos numéricos e a última coluna como classe.</span>
-                </div>
-
-                <!-- Seção 3: Função de Ativação -->
-                <div class="form-group">
-                    <label for="ativacao" class="form-label">Função de Ativação (RF3)</label>
-                    <select name="ativacao" id="ativacao" class="form-control">
-                        <!-- Opções preenchidas dinamicamente via JS -->
-                    </select>
-                    <span class="form-hint" id="hint-ativacao"></span>
-                </div>
-
-                <!-- Seção 4: Hiperparâmetros Gerais (RF4) -->
-                <div class="form-row">
-                    <div class="form-group col-half">
-                        <label for="taxa_aprendizado" class="form-label">Taxa Aprendizado (&eta;)</label>
-                        <input type="number" step="0.001" min="0.0001" max="2.0" name="taxa_aprendizado" id="taxa_aprendizado" class="form-control" value="{{ config.taxa_aprendizado }}">
-                    </div>
-                    <div class="form-group col-half">
-                        <label for="epocas" class="form-label">Épocas de Treino</label>
-                        <input type="number" step="1" min="1" max="200" name="epocas" id="epocas" class="form-control" value="{{ config.epocas }}">
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group col-half">
-                        <label for="batch_size" class="form-label">Tamanho do Lote</label>
-                        <input type="number" step="1" min="1" max="512" name="batch_size" id="batch_size" class="form-control" value="{{ config.batch_size }}">
-                    </div>
-                    <div class="form-group col-half">
-                        <label for="teste_prop" class="form-label">Proporção Teste</label>
-                        <input type="number" step="0.05" min="0.10" max="0.50" name="teste_prop" id="teste_prop" class="form-control" value="{{ config.teste_prop }}">
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="semente" class="form-label">Semente Aleatória (Reprodutibilidade)</label>
-                    <input type="number" step="1" min="0" name="semente" id="semente" class="form-control" value="{{ config.semente }}">
-                </div>
-
-                <!-- Seção 5: Parâmetros Específicos do MLP -->
-                <div id="secao-mlp" class="sub-panel" style="display: none;">
-                    <h3>Parâmetros do MLP</h3>
-                    <div class="form-group">
-                        <label for="camadas_ocultas" class="form-label">Neurônios Ocultos por Camada</label>
-                        <input type="text" name="camadas_ocultas" id="camadas_ocultas" class="form-control" value="{{ config.camadas_ocultas }}" placeholder="Ex.: 32 ou 64, 32">
-                        <span class="form-hint">Separe por vírgulas para múltiplas camadas ocultas.</span>
-                    </div>
-                </div>
-
-                <!-- Seção 6: Parâmetros Específicos da CNN -->
-                <div id="secao-cnn" class="sub-panel" style="display: none;">
-                    <h3>Parâmetros da CNN</h3>
-                    <div class="form-row">
-                        <div class="form-group col-half">
-                            <label for="num_filtros" class="form-label">Qtd. de Filtros</label>
-                            <input type="number" step="1" min="1" max="32" name="num_filtros" id="num_filtros" class="form-control" value="{{ config.num_filtros }}">
-                        </div>
-                        <div class="form-group col-half">
-                            <label for="kernel_size" class="form-label">Tam. do Kernel</label>
-                            <input type="number" step="2" min="3" max="5" name="kernel_size" id="kernel_size" class="form-control" value="{{ config.kernel_size }}">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Seção 7: Parâmetros Específicos da Fronteira Perceptron (RF10) -->
-                <div id="secao-perceptron" class="sub-panel">
-                    <h3>Fronteira de Decisão 2D (RF10)</h3>
-                    <p class="panel-desc">Escolha dois atributos para visualizar a reta em épocas 0, 1, 5 e final.</p>
-                    <div class="form-row">
-                        <div class="form-group col-half">
-                            <label for="feat_x" class="form-label">Atributo X (Eixo Horizontal)</label>
-                            <select name="feat_x" id="feat_x" class="form-control">
-                                <option value="0">Atributo 1</option>
-                            </select>
-                        </div>
-                        <div class="form-group col-half">
-                            <label for="feat_y" class="form-label">Atributo Y (Eixo Vertical)</label>
-                            <select name="feat_y" id="feat_y" class="form-control">
-                                <option value="1">Atributo 2</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Botão de Submissão -->
-                <div class="form-actions">
-                    <button type="submit" class="btn btn-primary btn-block" id="btn-treinar">
-                        <span class="btn-text">Executar Treinamento</span>
-                        <div class="spinner" id="btn-spinner" style="display: none;"></div>
-                    </button>
-                </div>
-            </form>
         </aside>
 
-        <!-- Coluna de Resultados / Análise -->
-        <section class="results-panel">
-            <!-- Mensagem de Erro (RF12) -->
-            {% if erro %}
-            <div class="alert alert-danger" role="alert">
-                <div class="alert-icon">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-                </div>
-                <div class="alert-content">
-                    <h4 class="alert-title">Aviso de Inconsistência ou Erro</h4>
-                    <p class="alert-text">{{ erro }}</p>
-                </div>
-            </div>
-            {% endif %}
+        <!-- ========================================================= -->
+        <!-- 2. ÁREA PRINCIPAL DA APLICAÇÃO                            -->
+        <!-- ========================================================= -->
+        <div class="app-main">
 
-            <!-- Estado Inicial Sem Treinamento -->
-            {% if not resultado and not erro %}
-            <div class="empty-state-card">
-                <div class="empty-state-badge">Pronto para Treinar</div>
-                <h2>Laboratório Interativo de Aprendizado de Máquina</h2>
-                <p>Selecione um dos três modelos no painel à esquerda, configure a base de dados desejada e os hiperparâmetros de treinamento.</p>
-                
-                <div class="features-grid">
-                    <div class="feature-card">
-                        <h3>1. Perceptron (NumPy)</h3>
-                        <p>Implementação própria de neurônio único com ativações Degrau (regra clássica), Sigmoide e Tanh (regra delta). Rastreamento de fronteira de decisão 2D e pesos.</p>
+            <!-- Cabeçalho Superior -->
+            <header class="app-topbar">
+                <div class="topbar-left">
+                    <div class="topbar-breadcrumb">
+                        <span>Neural Lab</span>
+                        <span class="separator">/</span>
+                        <span>Aprendizado de Máquina</span>
+                        <span class="separator">/</span>
+                        <span class="current">Trabalho Integrador</span>
                     </div>
-                    <div class="feature-card">
-                        <h3>2. MLP Multicamadas</h3>
-                        <p>Rede multicamadas com camadas ocultas flexíveis e ativações diferenciáveis (Sigmoide, Tanh, ReLU e Leaky ReLU). Acompanhamento de pesos e mapa de calor.</p>
+                    <h1 class="topbar-title">Laboratório de Redes Neurais — Neural Lab</h1>
+                </div>
+                <div class="topbar-right">
+                    <a href="{{ url_for('download_relatorio') }}" class="btn-action btn-outline">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        <span>Baixar Relatório (PDF)</span>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Conteúdo Scrollável -->
+            <div class="app-content-body">
+
+                <!-- Alerta de Erro / Inconsistência (RF12) -->
+                {% if erro %}
+                <div class="nl-alert nl-alert-error" role="alert">
+                    <div class="alert-icon-wrap">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
                     </div>
-                    <div class="feature-card">
-                        <h3>3. CNN Convolucional</h3>
-                        <p>Rede convolucional com convolução 2D, pooling e camada densa softmax para dígitos 8x8. Inspeção direta dos filtros convolucionais antes e após o treino.</p>
+                    <div class="alert-body">
+                        <h4 class="alert-heading">Inconsistência de Configuração</h4>
+                        <p class="alert-description">{{ erro }}</p>
                     </div>
                 </div>
+                {% endif %}
 
-                <div class="notice-box">
-                    <strong>Base Exclusiva de Plantas:</strong> 3.000 amostras tratadas com 14 atributos padronizados para prever a viabilidade de cultivo em ambiente interno.
-                </div>
-            </div>
-            {% endif %}
-
-            <!-- Resultados do Treinamento -->
-            {% if resultado %}
-            <div class="results-container">
-                <!-- Cabeçalho de Resultados -->
-                <div class="results-meta-header">
-                    <div>
-                        <span class="badge badge-primary">{{ resultado.modelo }}</span>
-                        <h2 class="results-title">Resultados do Treinamento</h2>
-                        <p class="results-subtitle">{{ resultado.base_resumo }}</p>
-                    </div>
-                    <div class="epochs-badge">
-                        <span>Total: <strong>{{ resultado.total_epocas }}</strong> épocas</span>
-                    </div>
-                </div>
-
-                <!-- Cards de Métricas Principais (RF7) -->
-                <div class="metrics-grid">
-                    <div class="metric-card">
-                        <span class="metric-label">Acurácia de Treino</span>
-                        <span class="metric-value text-blue">{{ resultado.acc_treino }}</span>
-                        <span class="metric-sub">Conjunto de treinamento</span>
-                    </div>
-                    <div class="metric-card">
-                        <span class="metric-label">Acurácia de Teste</span>
-                        <span class="metric-value text-green">{{ resultado.acc_teste }}</span>
-                        <span class="metric-sub">Generalização em dados novos</span>
-                    </div>
-                    <div class="metric-card">
-                        <span class="metric-label">Perda Final</span>
-                        <span class="metric-value text-slate">{{ resultado.perda_final }}</span>
-                        <span class="metric-sub">Erro médio da última época</span>
-                    </div>
-                    <div class="metric-card">
-                        <span class="metric-label">Variação do Bias (&Delta;)</span>
-                        <span class="metric-value text-purple">{{ resultado.tabela_params.linha_delta.bias }}</span>
-                        <span class="metric-sub">Deslocamento líquido total</span>
-                    </div>
-                </div>
-
-                <!-- Navegação por Abas -->
-                <div class="tabs-nav">
-                    <button type="button" class="tab-btn active" onclick="trocarAba(event, 'aba-metricas')">Desempenho & Matriz</button>
-                    <button type="button" class="tab-btn" onclick="trocarAba(event, 'aba-pesos')">Ajuste de Pesos e Bias (RF9)</button>
-                    <button type="button" class="tab-btn" onclick="trocarAba(event, 'aba-especifica')">Visualização Específica</button>
-                </div>
-
-                <!-- Aba 1: Gráficos de Perda, Acurácia e Matriz de Confusão (RF7, RF8) -->
-                <div id="aba-metricas" class="tab-content active">
-                    <div class="card">
-                        <div class="card-header">
-                            <h3>Curvas de Aprendizado por Época (RF8)</h3>
-                            <p>Evolução da função de custo e da taxa de acerto ao longo das iterações</p>
-                        </div>
-                        <div class="card-body text-center">
-                            <img src="data:image/png;base64,{{ resultado.grafico_perda_acc }}" alt="Gráfico de Perda e Acurácia" class="img-fluid">
+                <!-- ========================================================= -->
+                <!-- SEÇÃO A: WORKBENCH DE CONFIGURAÇÃO                        -->
+                <!-- ========================================================= -->
+                <section id="workbench-config" class="nl-card workbench-card">
+                    <div class="card-header-clean">
+                        <div class="header-titles">
+                            <span class="section-badge">Configuração de Parâmetros</span>
+                            <h2>Parâmetros do Experimento</h2>
+                            <p>Defina a arquitetura neural, a base de dados e os hiperparâmetros de convergência.</p>
                         </div>
                     </div>
 
-                    <div class="card">
-                        <div class="card-header">
-                            <h3>Matriz de Confusão no Conjunto de Teste (RF7)</h3>
-                            <p>Distribuição de acertos e erros de classificação por classe</p>
-                        </div>
-                        <div class="card-body text-center">
-                            <img src="data:image/png;base64,{{ resultado.grafico_cm }}" alt="Matriz de Confusão" class="img-fluid" style="max-width: 520px;">
-                        </div>
-                    </div>
-                </div>
+                    <form action="{{ url_for('index') }}" method="POST" enctype="multipart/form-data" id="form-treino">
+                        
+                        <div class="form-grid-layout">
+                            
+                            <!-- Coluna Esquerda: Arquitetura e Dados -->
+                            <div class="form-column">
+                                
+                                <!-- Bloco 1: Modelo Neural -->
+                                <div class="form-box">
+                                    <div class="box-title">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                                        <span>1. Arquitetura Neural (RF1)</span>
+                                    </div>
+                                    <div class="field-wrap">
+                                        <label for="modelo" class="nl-label">Modelo Selecionado</label>
+                                        <select name="modelo" id="modelo" class="nl-select" onchange="atualizarInterfaceModelo()">
+                                            <option value="perceptron" {% if config.modelo == 'perceptron' %}selected{% endif %}>Perceptron (NumPy — Neurônio Único)</option>
+                                            <option value="mlp" {% if config.modelo == 'mlp' %}selected{% endif %}>MLP (Perceptron Multicamadas — PyTorch)</option>
+                                            <option value="cnn" {% if config.modelo == 'cnn' %}selected{% endif %}>CNN (Rede Convolucional — PyTorch)</option>
+                                        </select>
+                                        <span class="nl-hint" id="hint-modelo-desc">Implementação própria em NumPy para Perceptron, PyTorch para MLP e CNN.</span>
+                                    </div>
+                                </div>
 
-                <!-- Aba 2: Evolução de Pesos e Bias (RF9 - Item Central 2,0 Pontos) -->
-                <div id="aba-pesos" class="tab-content">
-                    <!-- Tabela de Parâmetros -->
-                    <div class="card">
-                        <div class="card-header">
-                            <h3>Tabela de Evolução dos Pesos e Bias (RF9)</h3>
-                            <p>Valores numéricos capturados em épocas selecionadas e linha com a variação total (&Delta;)</p>
-                        </div>
-                        <div class="card-body table-responsive">
-                            <table class="data-table">
-                                <thead>
-                                    <tr>
-                                        <th>Época</th>
-                                        <th>Bias (b)</th>
-                                        {% for col in resultado.tabela_params.colunas_pesos %}
-                                        <th>{{ col }}</th>
-                                        {% endfor %}
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for linha in resultado.tabela_params.linhas %}
-                                    <tr>
-                                        <td class="fw-bold">{{ linha.epoca }}</td>
-                                        <td class="num-cell">{{ linha.bias }}</td>
-                                        {% for p in linha.pesos %}
-                                        <td class="num-cell">{{ p }}</td>
-                                        {% endfor %}
-                                    </tr>
-                                    {% endfor %}
-                                    <tr class="delta-row">
-                                        <td class="fw-bold">{{ resultado.tabela_params.linha_delta.epoca }}</td>
-                                        <td class="num-cell fw-bold">{{ resultado.tabela_params.linha_delta.bias }}</td>
-                                        {% for dp in resultado.tabela_params.linha_delta.pesos %}
-                                        <td class="num-cell fw-bold">{{ dp }}</td>
-                                        {% endfor %}
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+                                <!-- Bloco 2: Base de Dados -->
+                                <div class="form-box">
+                                    <div class="box-title">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+                                        <span>2. Base de Dados (RF2)</span>
+                                    </div>
+                                    <div class="field-wrap">
+                                        <label for="base" class="nl-label">Conjunto de Dados</label>
+                                        <select name="base" id="base" class="nl-select" onchange="atualizarInterfaceBase()">
+                                            <option value="plantas" {% if config.base == 'plantas' %}selected{% endif %}>Base Exclusiva (Plantas — 14 atributos, 3.000 amostras)</option>
+                                            <option value="iris" {% if config.base == 'iris' %}selected{% endif %}>Iris Dataset (3 classes, 4 atributos contínuos)</option>
+                                            <option value="breast_cancer" {% if config.base == 'breast_cancer' %}selected{% endif %}>Breast Cancer (Binário, 30 atributos biomédicos)</option>
+                                            <option value="digits" {% if config.base == 'digits' %}selected{% endif %}>Dígitos Manuscritos 8x8 (Imagens, 10 classes)</option>
+                                            <option value="upload" {% if config.base == 'upload' %}selected{% endif %}>Carregar Novo Arquivo CSV Personalizado...</option>
+                                        </select>
+                                    </div>
 
-                    <!-- Gráfico de Trajetória e Norma -->
-                    <div class="card-row">
-                        <div class="card col-half">
-                            <div class="card-header">
-                                <h3>Trajetória dos Pesos e Bias</h3>
-                                <p>Comportamento dinâmico dos parâmetros durante as épocas</p>
+                                    <!-- Campo dinâmico de Upload CSV -->
+                                    <div id="grupo-upload" class="field-wrap upload-dropzone" style="display: none;">
+                                        <label for="arquivo_csv" class="nl-label">Selecione o arquivo CSV</label>
+                                        <input type="file" name="arquivo_csv" id="arquivo_csv" class="nl-file-input" accept=".csv">
+                                        <span class="nl-hint">Última coluna = classe; demais colunas = atributos numéricos.</span>
+                                    </div>
+                                </div>
+
+                                <!-- Bloco 3: Função de Ativação -->
+                                <div class="form-box">
+                                    <div class="box-title">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                                        <span>3. Função de Ativação (RF3)</span>
+                                    </div>
+                                    <div class="field-wrap">
+                                        <label for="ativacao" class="nl-label">Função de Transferência</label>
+                                        <select name="ativacao" id="ativacao" class="nl-select">
+                                            <!-- Preenchido dinamicamente via JS -->
+                                        </select>
+                                        <span class="nl-hint" id="hint-ativacao"></span>
+                                    </div>
+                                </div>
+
                             </div>
-                            <div class="card-body text-center">
-                                <img src="data:image/png;base64,{{ resultado.grafico_pesos }}" alt="Evolução dos Pesos" class="img-fluid">
+
+                            <!-- Coluna Direita: Hiperparâmetros e Específicos -->
+                            <div class="form-column">
+
+                                <!-- Bloco 4: Hiperparâmetros de Treinamento -->
+                                <div class="form-box">
+                                    <div class="box-title">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+                                        <span>4. Hiperparâmetros de Convergência (RF4)</span>
+                                    </div>
+                                    
+                                    <div class="grid-2-col">
+                                        <div class="field-wrap">
+                                            <label for="taxa_aprendizado" class="nl-label">Taxa de Aprendizado (&eta;)</label>
+                                            <input type="number" step="0.001" min="0.0001" max="2.0" name="taxa_aprendizado" id="taxa_aprendizado" class="nl-input" value="{{ config.taxa_aprendizado }}">
+                                            <span class="nl-hint">Ex.: 0.05 a 0.1</span>
+                                        </div>
+                                        <div class="field-wrap">
+                                            <label for="epocas" class="nl-label">Número de Épocas</label>
+                                            <input type="number" step="1" min="1" max="200" name="epocas" id="epocas" class="nl-input" value="{{ config.epocas }}">
+                                            <span class="nl-hint">Máx: 200 (Perceptron/MLP), 30 (CNN)</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="grid-2-col">
+                                        <div class="field-wrap">
+                                            <label for="batch_size" class="nl-label">Tamanho do Lote (Batch)</label>
+                                            <input type="number" step="1" min="1" max="512" name="batch_size" id="batch_size" class="nl-input" value="{{ config.batch_size }}">
+                                            <span class="nl-hint">Ex.: 16, 32 ou 64</span>
+                                        </div>
+                                        <div class="field-wrap">
+                                            <label for="teste_prop" class="nl-label">Proporção Teste (%)</label>
+                                            <input type="number" step="0.05" min="0.10" max="0.50" name="teste_prop" id="teste_prop" class="nl-input" value="{{ config.teste_prop }}">
+                                            <span class="nl-hint">Ex.: 0.25 (25% para teste)</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="field-wrap">
+                                        <label for="semente" class="nl-label">Semente Aleatória (Seed de Reprodutibilidade)</label>
+                                        <input type="number" step="1" min="0" name="semente" id="semente" class="nl-input" value="{{ config.semente }}">
+                                    </div>
+                                </div>
+
+                                <!-- Bloco 5: Configurações Específicas do Perceptron -->
+                                <div id="secao-perceptron" class="form-box highlight-box">
+                                    <div class="box-title">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="3" x2="21" y2="21"></line><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="6" r="3"></circle></svg>
+                                        <span>5. Fronteira de Decisão 2D (RF10)</span>
+                                    </div>
+                                    <p class="nl-box-desc">Selecione dois atributos para projetar a reta separadora nas épocas 0, 1, 5 e final:</p>
+                                    <div class="grid-2-col">
+                                        <div class="field-wrap">
+                                            <label for="feat_x" class="nl-label">Eixo X (Horizontal)</label>
+                                            <select name="feat_x" id="feat_x" class="nl-select">
+                                                <option value="0">Atributo 1</option>
+                                            </select>
+                                        </div>
+                                        <div class="field-wrap">
+                                            <label for="feat_y" class="nl-label">Eixo Y (Vertical)</label>
+                                            <select name="feat_y" id="feat_y" class="nl-select">
+                                                <option value="1">Atributo 2</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Bloco 6: Configurações Específicas do MLP -->
+                                <div id="secao-mlp" class="form-box highlight-box" style="display: none;">
+                                    <div class="box-title">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+                                        <span>5. Topologia Oculta do MLP (RF4)</span>
+                                    </div>
+                                    <div class="field-wrap">
+                                        <label for="camadas_ocultas" class="nl-label">Neurônios por Camada Oculta</label>
+                                        <input type="text" name="camadas_ocultas" id="camadas_ocultas" class="nl-input" value="{{ config.camadas_ocultas }}" placeholder="Ex.: 32 ou 64, 32">
+                                        <span class="nl-hint">Valores separados por vírgula definem múltiplas camadas ocultas.</span>
+                                    </div>
+                                </div>
+
+                                <!-- Bloco 7: Configurações Específicas da CNN -->
+                                <div id="secao-cnn" class="form-box highlight-box" style="display: none;">
+                                    <div class="box-title">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                                        <span>5. Hiperparâmetros Convolucionais (RF4)</span>
+                                    </div>
+                                    <div class="grid-2-col">
+                                        <div class="field-wrap">
+                                            <label for="num_filtros" class="nl-label">Filtros (Kernels)</label>
+                                            <input type="number" step="1" min="1" max="32" name="num_filtros" id="num_filtros" class="nl-input" value="{{ config.num_filtros }}">
+                                            <span class="nl-hint">Ex.: 4, 8 ou 16</span>
+                                        </div>
+                                        <div class="field-wrap">
+                                            <label for="kernel_size" class="nl-label">Tamanho do Kernel</label>
+                                            <input type="number" step="2" min="3" max="5" name="kernel_size" id="kernel_size" class="nl-input" value="{{ config.kernel_size }}">
+                                            <span class="nl-hint">Dimensão KxK (3 para 3x3)</span>
+                                        </div>
+                                    </div>
+                                </div>
+
                             </div>
                         </div>
 
-                        <div class="card col-half">
-                            <div class="card-header">
-                                <h3>Norma da Variação dos Pesos (RF9)</h3>
-                                <p>Deriva total ||W_t - W_0|| e magnitude do passo ||W_t - W_{t-1}||</p>
+                        <!-- Rodapé com Ação Principal -->
+                        <div class="form-submit-bar">
+                            <div class="pipeline-tag">
+                                <span class="tag-dot"></span>
+                                <span>Pipeline: Pré-processamento sem Leakage &bull; Padronização Z-Score em Treino &bull; Validação Cruzada</span>
                             </div>
-                            <div class="card-body text-center">
-                                <img src="data:image/png;base64,{{ resultado.grafico_norma }}" alt="Norma da Variação" class="img-fluid">
-                            </div>
+                            <button type="submit" class="btn-primary-action" id="btn-treinar">
+                                <svg class="btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                                </svg>
+                                <span class="btn-label">Executar Treinamento & Diagnóstico</span>
+                                <div class="nl-spinner" id="btn-spinner" style="display: none;"></div>
+                            </button>
                         </div>
-                    </div>
-                </div>
+                    </form>
+                </section>
 
-                <!-- Aba 3: Visualizações Específicas de cada Arquitetura -->
-                <div id="aba-especifica" class="tab-content">
-                    {% if resultado.grafico_fronteira %}
-                    <!-- Fronteira do Perceptron (RF10) -->
-                    <div class="card">
-                        <div class="card-header">
-                            <h3>Fronteira de Decisão 2D do Perceptron (RF10)</h3>
-                            <p>Retas de separação nas épocas 0, 1, 5 e final projetadas sobre os dados de treino</p>
+
+                <!-- ========================================================= -->
+                <!-- SEÇÃO B: ÁREA DE RESULTADOS DO EXPERIMENTO                -->
+                <!-- ========================================================= -->
+                <section id="workbench-results" class="results-wrapper">
+
+                    <!-- Estado Inicial (Antes de Rodar o Primeiro Treino) -->
+                    {% if not resultado and not erro %}
+                    <div class="nl-card empty-workbench-card">
+                        <div class="empty-icon-wrap">
+                            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <line x1="18" y1="20" x2="18" y2="10"></line>
+                                <line x1="12" y1="20" x2="12" y2="4"></line>
+                                <line x1="6" y1="20" x2="6" y2="14"></line>
+                            </svg>
                         </div>
-                        <div class="card-body text-center">
-                            <img src="data:image/png;base64,{{ resultado.grafico_fronteira }}" alt="Fronteira de Decisão" class="img-fluid">
+                        <h2>Painel de Diagnóstico Pronto</h2>
+                        <p>Configure os parâmetros no painel acima e inicie o treinamento. O Neural Lab processará o avanço das épocas, capturará o vetor de pesos e bias a cada ciclo e gerará métricas estatísticas e mapas visuais.</p>
+                        
+                        <div class="workbench-guide-grid">
+                            <div class="guide-item">
+                                <span class="guide-num">01</span>
+                                <h4>Perceptron de Camada Única</h4>
+                                <p>Cálculo estrito em NumPy com suporte a classificação binária e multiclasse (Um-Contra-Todos), retas de fronteira de decisão e Regra Delta.</p>
+                            </div>
+                            <div class="guide-item">
+                                <span class="guide-num">02</span>
+                                <h4>Perceptron Multicamadas (MLP)</h4>
+                                <p>Retropropagação com derivadas contínuas (Sigmoide, Tanh, ReLU e Leaky ReLU) e mapas de calor térmicos de pesos sinápticos.</p>
+                            </div>
+                            <div class="guide-item">
+                                <span class="guide-num">03</span>
+                                <h4>Rede Convolucional (CNN)</h4>
+                                <p>Extração dos kernels bidimensionais antes e depois do treinamento sobre a base de dígitos 8x8 para análise de filtros.</p>
+                            </div>
                         </div>
                     </div>
                     {% endif %}
 
-                    {% if resultado.grafico_mapa_mlp %}
-                    <!-- Mapa de Calor do MLP (RF9) -->
-                    <div class="card">
-                        <div class="card-header">
-                            <h3>Mapas de Calor dos Pesos do MLP (RF9)</h3>
-                            <p>Comparação dos pesos da primeira camada oculta: Inicial (época 0) vs Final (época E) vs Variação (&Delta;)</p>
+                    <!-- Resultados Ativos -->
+                    {% if resultado %}
+                    <div class="active-results-container">
+
+                        <!-- Meta Header do Treinamento Concluído -->
+                        <div class="results-status-banner">
+                            <div class="banner-left">
+                                <div class="badge-row">
+                                    <span class="pill-badge pill-model">{{ resultado.modelo }}</span>
+                                    <span class="pill-badge pill-base">{{ resultado.tipo_base.upper() }}</span>
+                                    <span class="pill-badge pill-epochs">{{ resultado.total_epocas }} ÉPOCAS</span>
+                                </div>
+                                <h2 class="banner-title">{{ resultado.base_resumo }}</h2>
+                            </div>
+                            <div class="banner-right">
+                                <span class="execution-stamp">Treinamento concluído com convergência de gradiente</span>
+                            </div>
                         </div>
-                        <div class="card-body text-center">
-                            <img src="data:image/png;base64,{{ resultado.grafico_mapa_mlp }}" alt="Mapa de Calor MLP" class="img-fluid">
+
+                        <!-- Grid de Métricas Principais (com Circular Progress Rings inspirados no design do usuário) -->
+                        <div class="gauges-dashboard-grid">
+                            
+                            <!-- Card 1: Acurácia de Teste -->
+                            <div class="nl-card gauge-card">
+                                <div class="gauge-header">
+                                    <span class="gauge-title">Acurácia de Teste</span>
+                                    <span class="gauge-badge">Generalização</span>
+                                </div>
+                                <div class="gauge-visual-wrap">
+                                    <svg class="circular-gauge" viewBox="0 0 100 100">
+                                        <circle class="gauge-track" cx="50" cy="50" r="38"></circle>
+                                        <circle class="gauge-progress stroke-emerald" cx="50" cy="50" r="38" data-percent="{{ resultado.acc_teste }}"></circle>
+                                    </svg>
+                                    <div class="gauge-center-text">
+                                        <span class="gauge-value text-emerald">{{ resultado.acc_teste }}</span>
+                                        <span class="gauge-unit">acerto</span>
+                                    </div>
+                                </div>
+                                <div class="gauge-footer-desc">Medido no particionamento não visto (teste)</div>
+                            </div>
+
+                            <!-- Card 2: Acurácia de Treino -->
+                            <div class="nl-card gauge-card">
+                                <div class="gauge-header">
+                                    <span class="gauge-title">Acurácia de Treino</span>
+                                    <span class="gauge-badge">Ajuste</span>
+                                </div>
+                                <div class="gauge-visual-wrap">
+                                    <svg class="circular-gauge" viewBox="0 0 100 100">
+                                        <circle class="gauge-track" cx="50" cy="50" r="38"></circle>
+                                        <circle class="gauge-progress stroke-petrol" cx="50" cy="50" r="38" data-percent="{{ resultado.acc_treino }}"></circle>
+                                    </svg>
+                                    <div class="gauge-center-text">
+                                        <span class="gauge-value text-petrol">{{ resultado.acc_treino }}</span>
+                                        <span class="gauge-unit">acerto</span>
+                                    </div>
+                                </div>
+                                <div class="gauge-footer-desc">Desempenho no conjunto de treinamento</div>
+                            </div>
+
+                            <!-- Card 3: Perda Final -->
+                            <div class="nl-card metric-kpi-card">
+                                <div class="gauge-header">
+                                    <span class="gauge-title">Perda Final (Loss)</span>
+                                    <span class="gauge-badge badge-neutral">Custo</span>
+                                </div>
+                                <div class="kpi-value-block">
+                                    <span class="kpi-number">{{ resultado.perda_final }}</span>
+                                    <span class="kpi-trend">Erro residual médio na época final</span>
+                                </div>
+                                <div class="kpi-spark-bar">
+                                    <div class="spark-fill" style="width: 85%;"></div>
+                                </div>
+                            </div>
+
+                            <!-- Card 4: Deslocamento do Bias (Δ Total) -->
+                            <div class="nl-card metric-kpi-card">
+                                <div class="gauge-header">
+                                    <span class="gauge-title">Variação do Bias (&Delta;)</span>
+                                    <span class="gauge-badge badge-neutral">Deriva</span>
+                                </div>
+                                <div class="kpi-value-block">
+                                    <span class="kpi-number text-navy">{{ resultado.tabela_params.linha_delta.bias }}</span>
+                                    <span class="kpi-trend">Deslocamento líquido total do limiar b</span>
+                                </div>
+                                <div class="kpi-spark-bar">
+                                    <div class="spark-fill stroke-navy" style="width: 70%;"></div>
+                                </div>
+                            </div>
+
                         </div>
+
+                        <!-- Navegação por Abas Limpas e Sofisticadas -->
+                        <div class="results-tab-bar">
+                            <button type="button" class="nl-tab-link active" onclick="trocarAba(event, 'aba-metricas')">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"></path><path d="M12 20V4"></path><path d="M6 20v-6"></path></svg>
+                                <span>Desempenho & Matriz de Confusão</span>
+                            </button>
+                            <button type="button" class="nl-tab-link" onclick="trocarAba(event, 'aba-pesos')">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="9" x2="20" y2="9"></line><line x1="4" y1="15" x2="20" y2="15"></line><line x1="10" y1="3" x2="8" y2="21"></line><line x1="16" y1="3" x2="14" y2="21"></line></svg>
+                                <span>Ajuste de Pesos & Bias (RF9 — 2.0 Pts)</span>
+                            </button>
+                            <button type="button" class="nl-tab-link" onclick="trocarAba(event, 'aba-especifica')">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                                <span>Visualização Específica do Modelo</span>
+                            </button>
+                        </div>
+
+                        <!-- ABA 1: MÉTRICAS & MATRIZ DE CONFUSÃO -->
+                        <div id="aba-metricas" class="tab-pane active">
+                            <div class="nl-card chart-card">
+                                <div class="chart-header">
+                                    <div>
+                                        <h3>Curvas de Aprendizado: Perda e Acurácia por Época (RF8)</h3>
+                                        <p>Monitore a trajetória da função de perda e a acurácia no treino e teste a cada época.</p>
+                                    </div>
+                                </div>
+                                <div class="chart-body">
+                                    <img src="data:image/png;base64,{{ resultado.grafico_perda_acc }}" alt="Gráfico de Perda e Acurácia" class="responsive-plot">
+                                </div>
+                            </div>
+
+                            <div class="nl-card chart-card">
+                                <div class="chart-header">
+                                    <div>
+                                        <h3>Matriz de Confusão do Conjunto de Teste (RF7)</h3>
+                                        <p>Distribuição de verdadeiros positivos, falsos positivos e especificidade na classificação.</p>
+                                    </div>
+                                </div>
+                                <div class="chart-body center-flex">
+                                    <img src="data:image/png;base64,{{ resultado.grafico_cm }}" alt="Matriz de Confusão" class="responsive-plot" style="max-width: 520px;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ABA 2: PESOS & BIAS (ITEM CENTRAL 2,0 PONTOS - RF9) -->
+                        <div id="aba-pesos" class="tab-pane">
+                            <!-- Tabela de Parâmetros -->
+                            <div class="nl-card table-card">
+                                <div class="chart-header">
+                                    <div>
+                                        <h3>Tabela de Evolução dos Pesos e Bias (RF9)</h3>
+                                        <p>Parâmetros capturados nas épocas 0, 1, 5, 10, ..., final com a linha de variação líquida total (&Delta;).</p>
+                                    </div>
+                                </div>
+                                <div class="table-container">
+                                    <table class="nl-data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Época</th>
+                                                <th>Bias (b)</th>
+                                                {% for col in resultado.tabela_params.colunas_pesos %}
+                                                <th>{{ col }}</th>
+                                                {% endfor %}
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for linha in resultado.tabela_params.linhas %}
+                                            <tr>
+                                                <td class="cell-epoch">{{ linha.epoca }}</td>
+                                                <td class="cell-mono">{{ linha.bias }}</td>
+                                                {% for p in linha.pesos %}
+                                                <td class="cell-mono">{{ p }}</td>
+                                                {% endfor %}
+                                            </tr>
+                                            {% endfor %}
+                                            <tr class="row-delta">
+                                                <td class="cell-epoch font-bold">{{ resultado.tabela_params.linha_delta.epoca }}</td>
+                                                <td class="cell-mono font-bold">{{ resultado.tabela_params.linha_delta.bias }}</td>
+                                                {% for dp in resultado.tabela_params.linha_delta.pesos %}
+                                                <td class="cell-mono font-bold">{{ dp }}</td>
+                                                {% endfor %}
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Gráficos de Trajetória e Norma de Frobenius -->
+                            <div class="grid-2-plots">
+                                <div class="nl-card chart-card">
+                                    <div class="chart-header">
+                                        <div>
+                                            <h3>Trajetória dos Pesos e Bias ao Longo do Treino</h3>
+                                            <p>Dinâmica temporal de convergência de cada parâmetro.</p>
+                                        </div>
+                                    </div>
+                                    <div class="chart-body">
+                                        <img src="data:image/png;base64,{{ resultado.grafico_pesos }}" alt="Trajetória de Pesos" class="responsive-plot">
+                                    </div>
+                                </div>
+
+                                <div class="nl-card chart-card">
+                                    <div class="chart-header">
+                                        <div>
+                                            <h3>Norma da Variação dos Pesos (RF9)</h3>
+                                            <p>Deriva total acumulada ||W_t - W_0|| e magnitude do passo ||W_t - W_{t-1}||.</p>
+                                        </div>
+                                    </div>
+                                    <div class="chart-body">
+                                        <img src="data:image/png;base64,{{ resultado.grafico_norma }}" alt="Norma da Variação" class="responsive-plot">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ABA 3: VISUALIZAÇÃO ESPECÍFICA -->
+                        <div id="aba-especifica" class="tab-pane">
+                            {% if resultado.grafico_fronteira %}
+                            <!-- Fronteira do Perceptron (RF10) -->
+                            <div class="nl-card chart-card">
+                                <div class="chart-header">
+                                    <div>
+                                        <h3>Fronteira de Decisão 2D do Perceptron (RF10)</h3>
+                                        <p>Evolução da reta de separação linear nas épocas 0, 1, 5 e final projetadas sobre as amostras de treino.</p>
+                                    </div>
+                                </div>
+                                <div class="chart-body center-flex">
+                                    <img src="data:image/png;base64,{{ resultado.grafico_fronteira }}" alt="Fronteira de Decisão" class="responsive-plot">
+                                </div>
+                            </div>
+                            {% endif %}
+
+                            {% if resultado.grafico_mapa_mlp %}
+                            <!-- Mapas de Calor do MLP (RF9) -->
+                            <div class="nl-card chart-card">
+                                <div class="chart-header">
+                                    <div>
+                                        <h3>Mapas de Calor das Conexões Sinápticas do MLP (RF9)</h3>
+                                        <p>Distribuição matricial de pesos: Inicial (época 0) vs Final (época E) vs Diferença (&Delta;).</p>
+                                    </div>
+                                </div>
+                                <div class="chart-body">
+                                    <img src="data:image/png;base64,{{ resultado.grafico_mapa_mlp }}" alt="Mapa de Calor MLP" class="responsive-plot">
+                                </div>
+                            </div>
+                            {% endif %}
+
+                            {% if resultado.grafico_filtros_cnn %}
+                            <!-- Filtros Convolucionais da CNN (RF11) -->
+                            <div class="nl-card chart-card">
+                                <div class="chart-header">
+                                    <div>
+                                        <h3>Visualização dos Filtros Convolucionais da CNN (RF11)</h3>
+                                        <p>Comparação direta dos kernels convolucionais aprendidos: Antes (época 0) vs Depois (época E).</p>
+                                    </div>
+                                </div>
+                                <div class="chart-body">
+                                    <img src="data:image/png;base64,{{ resultado.grafico_filtros_cnn }}" alt="Filtros da CNN" class="responsive-plot">
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+
                     </div>
                     {% endif %}
 
-                    {% if resultado.grafico_filtros_cnn %}
-                    <!-- Filtros Convolucionais da CNN (RF11) -->
-                    <div class="card">
-                        <div class="card-header">
-                            <h3>Filtros Convolucionais da CNN: Antes vs Depois (RF11)</h3>
-                            <p>Inspeção visual dos padrões espaciais aprendidos pelos kernels convolucionais</p>
-                        </div>
-                        <div class="card-body text-center">
-                            <img src="data:image/png;base64,{{ resultado.grafico_filtros_cnn }}" alt="Filtros da CNN" class="img-fluid">
-                        </div>
-                    </div>
-                    {% endif %}
-                </div>
+                </section>
+
             </div>
-            {% endif %}
-        </section>
-    </main>
 
-    <!-- Overlay de Carregamento com Mensagem de "Treinando..." -->
-    <div id="loading-overlay" class="loading-overlay" style="display: none;">
-        <div class="loading-box">
-            <div class="large-spinner"></div>
-            <h3>Treinando Rede Neural...</h3>
-            <p id="loading-msg">Processando épocas, calculando gradientes e registrando o histórico de parâmetros.</p>
+        </div>
+
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL DE CARREGAMENTO / LOADING STATE                     -->
+    <!-- ========================================================= -->
+    <div id="loading-overlay" class="nl-overlay" style="display: none;">
+        <div class="nl-overlay-card">
+            <div class="nl-pulse-spinner"></div>
+            <h3>Otimizando Rede Neural...</h3>
+            <p id="loading-msg">Processando épocas de treinamento, calculando gradientes matriciais e registrando o histórico de pesos e bias.</p>
+            <div class="progress-bar-indeterminate">
+                <div class="indeterminate-fill"></div>
+            </div>
         </div>
     </div>
 
-    <!-- Passagem de dados para o script JS -->
+    <!-- Configuração e Injeção de Dados no Script JS -->
     <script>
         const CONFIG_INICIAL = {
             modelo: "{{ config.modelo }}",
