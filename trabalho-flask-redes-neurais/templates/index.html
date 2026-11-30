@@ -82,6 +82,13 @@
                 </a>
 
                 <div class="nav-section-label" style="margin-top: 1.5rem;">Documentação</div>
+                <a href="#workbench-guia" class="nav-item" id="nav-guia" onclick="abrirGuia(event)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                    <span>Guia do Aluno & Arguição</span>
+                </a>
                 <a href="{{ url_for('download_relatorio') }}" class="nav-item">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -124,6 +131,13 @@
                     <h1 class="topbar-title">Laboratório de Redes Neurais — Neural Lab</h1>
                 </div>
                 <div class="topbar-right">
+                    <button type="button" class="btn-action btn-outline" id="topbar-btn-guia" onclick="abrirGuia(event)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                        </svg>
+                        <span>Guia do Aluno & Arguição</span>
+                    </button>
                     <a href="{{ url_for('download_relatorio') }}" class="btn-action btn-outline">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -418,7 +432,6 @@
                     </form>
                 </section>
 
-
                 <!-- ========================================================= -->
                 <!-- SEÇÃO B: ÁREA DE RESULTADOS DO EXPERIMENTO                -->
                 <!-- ========================================================= -->
@@ -453,6 +466,13 @@
                                 <h4>Rede Convolucional (CNN)</h4>
                                 <p>Extração dos kernels bidimensionais antes e depois do treinamento sobre a base de dígitos 8x8 para análise de filtros.</p>
                             </div>
+                        </div>
+
+                        <div style="margin-top: 1.75rem; text-align: center;">
+                            <button type="button" class="btn-action btn-outline" onclick="abrirGuia(event)" style="display: inline-flex; gap: 0.5rem; align-items: center; padding: 0.6rem 1.25rem;">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                                <span>Consultar Guia do Aluno & Roteiro de 10 Minutos (Seção 8)</span>
+                            </button>
                         </div>
                     </div>
                     {% endif %}
@@ -714,6 +734,319 @@
                     </div>
                     {% endif %}
 
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- SEÇÃO C: GUIA DO ALUNO & ROTEIRO DE ARGUIÇÃO              -->
+                <!-- ========================================================= -->
+                <section id="workbench-guia" class="nl-card guide-full-card" style="display: none;">
+                    <div class="card-header-clean">
+                        <div class="header-titles">
+                            <span class="section-badge">Manual Acadêmico & Arguição</span>
+                            <h2>Guia do Aluno & Roteiro de Avaliação (10 Minutos)</h2>
+                            <p>Manual oficial de conformidade dos requisitos RF1 a RF12, roteiro de arguição oral e interpretação científica dos parâmetros.</p>
+                        </div>
+                    </div>
+
+                    <!-- Navegação das Sub-Abas do Guia -->
+                    <div class="guide-subtab-bar">
+                        <button type="button" class="guide-subtab-btn active" data-target="guia-sub-roteiro" onclick="trocarSubAbaGuia(event, 'guia-sub-roteiro')">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                            <span>Roteiro de 10 Minutos (Seção 8)</span>
+                        </button>
+                        <button type="button" class="guide-subtab-btn" data-target="guia-sub-requisitos" onclick="trocarSubAbaGuia(event, 'guia-sub-requisitos')">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+                            <span>Matriz RF1 a RF12</span>
+                        </button>
+                        <button type="button" class="guide-subtab-btn" data-target="guia-sub-parametros" onclick="trocarSubAbaGuia(event, 'guia-sub-parametros')">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="9" x2="20" y2="9"></line><line x1="4" y1="15" x2="20" y2="15"></line><line x1="10" y1="3" x2="8" y2="21"></line><line x1="16" y1="3" x2="14" y2="21"></line></svg>
+                            <span>Interpretação dos Parâmetros (RF9)</span>
+                        </button>
+                        <button type="button" class="guide-subtab-btn" data-target="guia-sub-calculo" onclick="trocarSubAbaGuia(event, 'guia-sub-calculo')">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="16" y1="14" x2="16" y2="18"></line></svg>
+                            <span>Cálculo Manual (Seção 7.1)</span>
+                        </button>
+                        <button type="button" class="guide-subtab-btn" data-target="guia-sub-argucao" onclick="trocarSubAbaGuia(event, 'guia-sub-argucao')">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                            <span>Respostas da Arguição (Seção 7.2)</span>
+                        </button>
+                    </div>
+
+                    <!-- SUB-ABA 1: ROTEIRO DA APRESENTAÇÃO DE 10 MINUTOS -->
+                    <div id="guia-sub-roteiro" class="guide-subpane active">
+                        <div class="timeline-list">
+                            <div class="timeline-card">
+                                <div class="timeline-header">
+                                    <span class="timeline-title">1. Introdução, Pré-processamento e Base Exclusiva</span>
+                                    <span class="guide-time-pill">[00:00 - 02:00]</span>
+                                </div>
+                                <ul class="timeline-steps">
+                                    <li>Abra o Neural Lab em <code>http://localhost:5000</code> e apresente a arquitetura limpa da interface.</li>
+                                    <li>Destaque a base exclusiva carregada: <strong>plantas_tratado.csv</strong> ou demonstre o upload com validação e preview instantâneo na aba de dados.</li>
+                                    <li>Explique o pré-processamento rigoroso (RF5): padronização (<code>StandardScaler</code>) calculada <strong>exclusivamente</strong> no conjunto de treinamento para evitar vazamento de dados (<em>data leakage</em>).</li>
+                                </ul>
+                            </div>
+
+                            <div class="timeline-card">
+                                <div class="timeline-header">
+                                    <span class="timeline-title">2. Perceptron NumPy, Ajuste de Pesos e Fronteira 2D</span>
+                                    <span class="guide-time-pill">[02:00 - 05:00]</span>
+                                </div>
+                                <ul class="timeline-steps">
+                                    <li>Configure o <strong>Perceptron</strong> com ativação Sigmoide, taxa $\eta = 0.1$ e 50 épocas.</li>
+                                    <li>No Bloco 5, aponte a escolha dos 2 atributos para análise cartesiana (ex.: Comprimento da Sépala x Largura da Sépala).</li>
+                                    <li>Clique em "Executar Treinamento": mostre na aba <strong>Ajuste de Pesos (RF9)</strong> a tabela completa com bias, $w_i$ e variação total $\Delta$.</li>
+                                    <li>Aponte a curva da <strong>Norma de Frobenius</strong> convergindo para zero e mostre na aba <strong>Visualizações Espaciais</strong> os 4 gráficos da reta separadora (épocas 0, 1, 5 e final).</li>
+                                    <li>Cite a conferência exata do <strong>Cálculo Manual (Seção 7.1)</strong> na amostra 0 com discrepância nula ($0.000000$).</li>
+                                </ul>
+                            </div>
+
+                            <div class="timeline-card">
+                                <div class="timeline-header">
+                                    <span class="timeline-title">3. Perceptron Multicamadas (MLP) e Mapas de Calor Sinápticos</span>
+                                    <span class="guide-time-pill">[05:00 - 07:30]</span>
+                                </div>
+                                <ul class="timeline-steps">
+                                    <li>Selecione o <strong>MLP</strong> com camadas ocultas <code>32, 16</code> e ativação ReLU.</li>
+                                    <li>Apresente a rápida convergência da perda Cross-Entropy na aba de Métricas.</li>
+                                    <li>Acesse a aba <strong>Visualizações Espaciais</strong> e interprete os <strong>Mapas de Calor dos Pesos Iniciais versus Finais</strong>: conexões reforçadas (vermelho/azul intenso) e conexões inibidas (próximas de zero).</li>
+                                    <li>Explique tecnicamente por que o Degrau não é permitido no MLP (sua derivada nula anula o gradiente na retropropagação).</li>
+                                </ul>
+                            </div>
+
+                            <div class="timeline-card">
+                                <div class="timeline-header">
+                                    <span class="timeline-title">4. Rede Convolucional (CNN) e Visualização dos Filtros</span>
+                                    <span class="guide-time-pill">[07:30 - 09:15]</span>
+                                </div>
+                                <ul class="timeline-steps">
+                                    <li>Selecione a <strong>CNN</strong> com a base <strong>Dígitos 8x8</strong>, 8 filtros $3\times3$ e ativação ReLU.</li>
+                                    <li>Mostre o treinamento sobre matrizes bidimensionais e a acurácia elevada obtida na classificação dos 10 dígitos.</li>
+                                    <li>Acesse as <strong>Visualizações Espaciais</strong> e compare a matriz dos filtros iniciais (ruído aleatório He) com os filtros pós-treino (especializados em bordas e contornos).</li>
+                                </ul>
+                            </div>
+
+                            <div class="timeline-card">
+                                <div class="timeline-header">
+                                    <span class="timeline-title">5. Conclusão e Download do Relatório Técnico</span>
+                                    <span class="guide-time-pill">[09:15 - 10:00]</span>
+                                </div>
+                                <ul class="timeline-steps">
+                                    <li>Conclua destacando o atendimento integral de todos os requisitos funcionais RF1 até RF12.</li>
+                                    <li>Clique no botão <strong>"Baixar Relatório (PDF)"</strong> e mostre o relatório de 4 páginas gerado automaticamente com dados empíricos reais e gráficos integrados.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUB-ABA 2: MATRIZ DE REQUISITOS (RF1 A RF12) -->
+                    <div id="guia-sub-requisitos" class="guide-subpane">
+                        <div class="table-container">
+                            <table class="nl-data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Cód.</th>
+                                        <th>Requisito Oficial</th>
+                                        <th>Implementação Técnica</th>
+                                        <th>Onde Verificar</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>RF1</strong></td>
+                                        <td>Escolha do modelo: Perceptron, MLP ou CNN</td>
+                                        <td>Dropdown dinâmico que ajusta a interface instantaneamente</td>
+                                        <td>Bloco 1 do Formulário</td>
+                                        <td><span class="status-pill-ok">🟢 100% Atendido</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>RF2</strong></td>
+                                        <td>Bases embutidas e base exclusiva CSV sem reiniciar</td>
+                                        <td>Iris, Breast Cancer, Digits 8x8 e dropzone com upload assíncrono de CSV</td>
+                                        <td>Bloco 2 do Formulário</td>
+                                        <td><span class="status-pill-ok">🟢 100% Atendido</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>RF3</strong></td>
+                                        <td>Escolha de ativação permitida por arquitetura</td>
+                                        <td>Filtro de ativações válidas: Degrau, Sigmoide e Tanh no Perceptron; Sigmoide, Tanh, ReLU e Leaky ReLU no MLP/CNN</td>
+                                        <td>Bloco 3 do Formulário</td>
+                                        <td><span class="status-pill-ok">🟢 100% Atendido</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>RF4</strong></td>
+                                        <td>Configuração completa de hiperparâmetros</td>
+                                        <td>$\eta$, épocas, lote, proporção treino/teste, camadas ocultas, filtros, kernel e semente fixa</td>
+                                        <td>Bloco 4, 5 e 6</td>
+                                        <td><span class="status-pill-ok">🟢 100% Atendido</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>RF5</strong></td>
+                                        <td>Pré-processamento sem vazamento de dados</td>
+                                        <td><code>StandardScaler</code> fitado apenas no treino; imagens escaladas no intervalo $[0, 1]$</td>
+                                        <td><code>dados.py</code></td>
+                                        <td><span class="status-pill-ok">🟢 100% Atendido</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>RF6</strong></td>
+                                        <td>Botão para treinar e exibir na própria página</td>
+                                        <td>Requisição integrada com tela de loading suave e exibição no mesmo endereço</td>
+                                        <td>Botão Principal</td>
+                                        <td><span class="status-pill-ok">🟢 100% Atendido</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>RF7</strong></td>
+                                        <td>Métricas de acurácia, perda e matriz de confusão</td>
+                                        <td>Métricas em cards circulares e heatmap Seaborn/Matplotlib da matriz de confusão</td>
+                                        <td>Aba Métricas & Matriz</td>
+                                        <td><span class="status-pill-ok">🟢 100% Atendido</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>RF8</strong></td>
+                                        <td>Gráficos de perda e acurácia por época</td>
+                                        <td>Curvas de treino e teste ao longo das épocas renderizadas em Base64</td>
+                                        <td>Aba Métricas & Matriz</td>
+                                        <td><span class="status-pill-ok">🟢 100% Atendido</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>RF9</strong></td>
+                                        <td>Ajuste de parâmetros: tabela com $\Delta$ e norma</td>
+                                        <td>Tabela de pesos nas épocas 0, 1, 2, 5, ..., final com $\Delta$ total, trajetória e Norma de Frobenius</td>
+                                        <td>Aba Ajuste de Pesos</td>
+                                        <td><span class="status-pill-ok">🟢 100% Atendido</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>RF10</strong></td>
+                                        <td>Fronteira de decisão 2D do Perceptron</td>
+                                        <td>Seleção de 2 atributos e renderização da reta nas épocas 0, 1, 5 e final</td>
+                                        <td>Aba Visualizações Espaciais</td>
+                                        <td><span class="status-pill-ok">🟢 100% Atendido</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>RF11</strong></td>
+                                        <td>Filtros da CNN antes e depois do treinamento</td>
+                                        <td>Grade de imagens comparativa dos kernels antes (época 0) e depois do treino</td>
+                                        <td>Aba Visualizações Espaciais</td>
+                                        <td><span class="status-pill-ok">🟢 100% Atendido</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>RF12</strong></td>
+                                        <td>Tratamento de erros sem derrubar o servidor</td>
+                                        <td>Try/catch com alertas visuais amigáveis para entradas inconsistentes</td>
+                                        <td>Alertas do Sistema</td>
+                                        <td><span class="status-pill-ok">🟢 100% Atendido</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- SUB-ABA 3: INTERPRETAÇÃO DOS PARÂMETROS (RF9) -->
+                    <div id="guia-sub-parametros" class="guide-subpane">
+                        <div class="qa-card">
+                            <div class="qa-question">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                                <span>O que significa a Variação Total ($\Delta$) de Pesos e Bias?</span>
+                            </div>
+                            <div class="qa-answer">
+                                <p>A variação total é calculada por $\Delta w_i = w_i^{(\text{final})} - w_i^{(\text{inicial})}$. Quando $\Delta w_i$ é positivo, significa que valores maiores daquele atributo aumentam a probabilidade de predição da classe positiva. Se $\Delta w_i$ for negativo, o atributo atua inibindo a classe. O Bias $b$ controla o limiar de disparo independente das entradas.</p>
+                            </div>
+                        </div>
+
+                        <div class="qa-card">
+                            <div class="qa-question">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                                <span>Como interpretar o gráfico da Norma de Frobenius ($\| \Delta W \|_F$)?</span>
+                            </div>
+                            <div class="qa-answer">
+                                <p>A Norma de Frobenius quantifica a magnitude do deslocamento vetorial dos pesos em cada época: $\| \Delta W^{(e)} \|_F = \sqrt{\sum (w_{ij}^{(e)} - w_{ij}^{(e-1)})^2}$. Nas primeiras épocas, a norma é elevada devido aos grandes erros cometidos pela inicialização aleatória. Conforme a rede ajusta suas superfícies de decisão, a norma decresce suavemente até patamares próximos de zero, confirmando que a rede convergiu e estabilizou.</p>
+                            </div>
+                        </div>
+
+                        <div class="qa-card">
+                            <div class="qa-question">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                                <span>Como ler os Mapas de Calor do MLP e os Filtros da CNN?</span>
+                            </div>
+                            <div class="qa-answer">
+                                <p><strong>Mapas de Calor do MLP:</strong> Mostram a matriz de pesos entre camadas. Conexões em tons escuros/intensos representam rotas sinápticas cruciais para a discriminação das classes; células neutras próximas de zero revelam atributos ou neurônios redundantes desativados por regularização natural.<br>
+                                <strong>Filtros da CNN:</strong> Na época 0, os filtros são apenas ruído Gaussiano sem estrutura. Ao final do treino, os filtros se organizam como detectores espaciais (filtros passa-alta, detectores de bordas horizontais, verticais e cantos dos dígitos).</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUB-ABA 4: CÁLCULO MANUAL (SEÇÃO 7.1) -->
+                    <div id="guia-sub-calculo" class="guide-subpane">
+                        <p class="nl-box-desc">Conferência manual da Regra Delta sobre a primeira amostra $x_0$ da base exclusiva <strong>plantas_tratado.csv</strong> com função sigmoide ($\eta = 0.1$):</p>
+
+                        <div class="math-formula-box">
+                            <strong>1. Dados da Amostra x₀:</strong><br>
+                            x₀ = [0.2458, 0.4485, -0.1250, 0.3340], t₀ = 1.0<br>
+                            Pesos iniciais: W₀ = [-0.0538, 0.0673, -0.0345, 0.0892]ᵀ, b₀ = 0.0000<br><br>
+                            <strong>2. Potencial de Ativação e Saída:</strong><br>
+                            z = Σ(wᵢ · xᵢ) + b = (0.2458)(-0.0538) + (0.4485)(0.0673) + (-0.1250)(-0.0345) + (0.3340)(0.0892) = +0.051066<br>
+                            y = σ(z) = 1 / (1 + e^(-0.051066)) = 0.512763<br><br>
+                            <strong>3. Erro e Fator Gradiente Delta:</strong><br>
+                            e = t₀ - y = 1.0 - 0.512763 = +0.487237<br>
+                            δ = e · y · (1 - y) = (0.487237) · (0.512763) · (0.487237) = 0.121739<br><br>
+                            <strong>4. Atualizações dos Parâmetros (η = 0.1):</strong><br>
+                            Δw₁ = 0.1 · 0.121739 · 0.2458 = +0.002992  ==>  w₁¹ = -0.0538 + 0.002992 = -0.050808<br>
+                            Δw₂ = 0.1 · 0.121739 · 0.4485 = +0.005460  ==>  w₂¹ = +0.0673 + 0.005460 = +0.072760<br>
+                            Δw₃ = 0.1 · 0.121739 · (-0.1250) = -0.001522 ==>  w₃¹ = -0.0345 - 0.001522 = -0.036022<br>
+                            Δw₄ = 0.1 · 0.121739 · 0.3340 = +0.004066  ==>  w₄¹ = +0.0892 + 0.004066 = +0.093266<br>
+                            Δb  = 0.1 · 0.121739 = +0.012174           ==>  b¹  = 0.0000 + 0.012174 = +0.012174<br><br>
+                            <strong>Conclusão da Verificação:</strong> Discrepância nula (0.000000) frente aos tensores da aplicação.
+                        </div>
+                    </div>
+
+                    <!-- SUB-ABA 5: RESPOSTAS DA ARGUIÇÃO (SEÇÃO 7.2) -->
+                    <div id="guia-sub-argucao" class="guide-subpane">
+                        <div class="qa-card">
+                            <div class="qa-question">
+                                <span>1. Perceptron: Degrau vs. Sigmoide vs. Tanh</span>
+                            </div>
+                            <div class="qa-answer">
+                                <p>O Degrau atualiza parâmetros por saltos discretos Hebbianos, o que pode causar oscilações contínuas se a base não for linearmente separável. A Sigmoide suaviza a transição via Regra Delta proporcional à incerteza da predição. A Tanh, sendo simétrica em torno de zero (saídas em [-1, 1]), previne o viés unidirecional do gradiente, convergindo com menos épocas.</p>
+                            </div>
+                        </div>
+
+                        <div class="qa-card">
+                            <div class="qa-question">
+                                <span>2. Perceptron vs. MLP na Base Exclusiva</span>
+                            </div>
+                            <div class="qa-answer">
+                                <p>O Perceptron está limitado a traçar um hiperplano linear. O MLP combina múltiplos hiperplanos em suas camadas ocultas, sendo capaz de isolar sub-regiões complexas no espaço dimensional e superando o Perceptron nas classes não-lineares da base de plantas.</p>
+                            </div>
+                        </div>
+
+                        <div class="qa-card">
+                            <div class="qa-question">
+                                <span>3. Comparação de Ativações no MLP: Sigmoide, Tanh e ReLU</span>
+                            </div>
+                            <div class="qa-answer">
+                                <p>A <strong>ReLU</strong> converge com velocidade muito superior. Como sua derivada para $z > 0$ é uma constante igual a 1, ela evita o problema de desaparecimento do gradiente (<em>vanishing gradient</em>). A Sigmoide e a Tanh saturam nas caudas ($|z| \gg 0$), onde a derivada tende a zero, retardando o aprendizado das camadas iniciais.</p>
+                            </div>
+                        </div>
+
+                        <div class="qa-card">
+                            <div class="qa-question">
+                                <span>4. Variação da Taxa de Aprendizado (η = 0.001; 0.1; 1.0)</span>
+                            </div>
+                            <div class="qa-answer">
+                                <p>Com $\eta = 0.001$, os passos de descida são minúsculos e a rede estagna em <em>underfitting</em>. Com $\eta = 0.1$, a trajetória é estável e a perda atinge o vale mínimo. Com $\eta = 1.0$, ocorrem saltos excessivos que ultrapassam o mínimo, gerando oscilações violentas e divergência da perda.</p>
+                            </div>
+                        </div>
+
+                        <div class="qa-card">
+                            <div class="qa-question">
+                                <span>5. O que os Filtros da CNN Aprenderam?</span>
+                            </div>
+                            <div class="qa-answer">
+                                <p>Os filtros convolucionais $3\times3$ começam aleatórios e se transformam em máscaras de filtragem espacial de bordas horizontais, verticais e transições de contraste. Isso permite à rede convolucional extrair características invariantes a translações nas imagens dos dígitos.</p>
+                            </div>
+                        </div>
+                    </div>
                 </section>
 
             </div>

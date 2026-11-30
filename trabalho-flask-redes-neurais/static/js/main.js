@@ -152,7 +152,8 @@ function sincronizarNavegacao(idAbaOuSecao, elementoClicado) {
             'upload': 'nav-upload',
             'aba-metricas': 'nav-metricas',
             'aba-pesos': 'nav-pesos',
-            'aba-especifica': 'nav-especifica'
+            'aba-especifica': 'nav-especifica',
+            'guia': 'nav-guia'
         };
         const targetId = mapaNav[idAbaOuSecao];
         if (targetId) {
@@ -200,6 +201,42 @@ function focarConfig(evt) {
     const configSec = document.getElementById('workbench-config');
     if (configSec) {
         configSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}
+
+function abrirGuia(evt, subAbaId) {
+    if (evt) evt.preventDefault();
+    sincronizarNavegacao('guia', document.getElementById('nav-guia'));
+
+    const guiaSec = document.getElementById('workbench-guia');
+    if (guiaSec) {
+        guiaSec.style.display = 'block';
+        guiaSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    if (subAbaId) {
+        trocarSubAbaGuia(null, subAbaId);
+    }
+}
+
+function trocarSubAbaGuia(evt, idSubAba) {
+    if (evt) evt.preventDefault();
+    const subPanes = document.querySelectorAll('.guide-subpane');
+    subPanes.forEach(pane => pane.classList.remove('active'));
+
+    const subBtns = document.querySelectorAll('.guide-subtab-btn');
+    subBtns.forEach(btn => btn.classList.remove('active'));
+
+    const targetPane = document.getElementById(idSubAba);
+    if (targetPane) {
+        targetPane.classList.add('active');
+    }
+
+    if (evt && evt.currentTarget) {
+        evt.currentTarget.classList.add('active');
+    } else {
+        const btn = document.querySelector(`[data-target="${idSubAba}"]`);
+        if (btn) btn.classList.add('active');
     }
 }
 

@@ -1282,6 +1282,176 @@ body.neural-lab-app {
 }
 
 /* ==========================================================================
+   GUIA DO ALUNO & ROTEIRO DE ARGUIÇÃO
+   ========================================================================== */
+.guide-full-card {
+    padding: 2.25rem;
+    margin-top: 1.5rem;
+    border-top: 4px solid var(--accent-petrol);
+}
+
+.guide-full-card .section-badge {
+    background-color: #e0f2fe;
+    color: #0369a1;
+}
+
+.guide-subtab-bar {
+    display: flex;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--border-light);
+    margin: 1.5rem 0 1.75rem 0;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+}
+
+.guide-subtab-btn {
+    background: transparent;
+    border: none;
+    padding: 0.75rem 1.15rem;
+    font-family: var(--font-heading);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+}
+
+.guide-subtab-btn:hover {
+    color: var(--accent-petrol);
+    background-color: var(--bg-surface-subtle);
+}
+
+.guide-subtab-btn.active {
+    color: var(--accent-petrol-dark);
+    background-color: #f0f9ff;
+    border-bottom: 2px solid var(--accent-petrol);
+}
+
+.guide-subpane {
+    display: none;
+    animation: fadeIn 0.25s ease-out;
+}
+
+.guide-subpane.active {
+    display: block;
+}
+
+/* Timeline Cards */
+.timeline-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-top: 1.25rem;
+}
+
+.timeline-card {
+    background: #f8fafc;
+    border: 1px solid var(--border-light);
+    border-left: 4px solid var(--accent-petrol);
+    border-radius: var(--radius-sm);
+    padding: 1.35rem;
+}
+
+.timeline-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.85rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.timeline-title {
+    font-family: var(--font-heading);
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--text-heading);
+}
+
+.guide-time-pill {
+    background-color: #0284c7;
+    color: #ffffff;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 0.25rem 0.65rem;
+    border-radius: 9999px;
+    letter-spacing: 0.03em;
+}
+
+.timeline-steps {
+    margin: 0;
+    padding-left: 1.3rem;
+    color: var(--text-body);
+    font-size: 0.88rem;
+    line-height: 1.65;
+}
+
+.timeline-steps li {
+    margin-bottom: 0.45rem;
+}
+
+/* Compliance Badges */
+.status-pill-ok {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background-color: #dcfce7;
+    color: #15803d;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.25rem 0.65rem;
+    border-radius: 9999px;
+    white-space: nowrap;
+}
+
+/* QA Box */
+.qa-card {
+    background: #ffffff;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-sm);
+    padding: 1.35rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+}
+
+.qa-question {
+    font-family: var(--font-heading);
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--accent-navy);
+    margin-bottom: 0.65rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+}
+
+.qa-answer {
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: var(--text-body);
+}
+
+.math-formula-box {
+    background-color: #f1f5f9;
+    border-left: 3px solid var(--accent-teal);
+    padding: 1.1rem 1.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    border-radius: var(--radius-sm);
+    margin: 1.15rem 0;
+    color: #0f172a;
+    line-height: 1.7;
+    overflow-x: auto;
+}
+
+/* ==========================================================================
    RESPONSIVIDADE CUIDADOSA
    ========================================================================== */
 @media (max-width: 1100px) {
