@@ -137,30 +137,57 @@ function popularSeletoresAtributos(atributos) {
     });
 }
 
-function trocarAba(evt, idAba) {
-    const tabPanes = document.querySelectorAll('.tab-pane');
-    tabPanes.forEach(pane => pane.classList.remove('active'));
+// Gerenciador central de estado ativo da Barra Lateral (Sidebar) e das Abas
+function sincronizarNavegacao(idAbaOuSecao, elementoClicado) {
+    // 1. Remove classe 'active' de TODOS os itens de navegação da sidebar
+    const todosNavItems = document.querySelectorAll('.app-sidebar .nav-item');
+    todosNavItems.forEach(item => item.classList.remove('active'));
 
-    const tabLinks = document.querySelectorAll('.nl-tab-link');
-    tabLinks.forEach(link => link.classList.remove('active'));
-
-    const targetPane = document.getElementById(idAba);
-    if (targetPane) {
-        targetPane.classList.add('active');
+    // 2. Aplica 'active' exclusivamente no item correto
+    if (elementoClicado && elementoClicado.classList.contains('nav-item')) {
+        elementoClicado.classList.add('active');
+    } else {
+        const mapaNav = {
+            'config': 'nav-config',
+            'upload': 'nav-upload',
+            'aba-metricas': 'nav-metricas',
+            'aba-pesos': 'nav-pesos',
+            'aba-especifica': 'nav-especifica'
+        };
+        const targetId = mapaNav[idAbaOuSecao];
+        if (targetId) {
+            const el = document.getElementById(targetId);
+            if (el) el.classList.add('active');
+        }
     }
 
-    if (evt && evt.currentTarget) {
-        evt.currentTarget.classList.add('active');
-    } else {
-        // Encontra o botão correspondente se chamado por outro elemento
+    // 3. Se for uma das abas de diagnóstico de resultados, sincroniza as abas internas
+    if (idAbaOuSecao && idAbaOuSecao.startsWith('aba-')) {
+        const tabPanes = document.querySelectorAll('.tab-pane');
+        tabPanes.forEach(pane => pane.classList.remove('active'));
+
+        const tabLinks = document.querySelectorAll('.nl-tab-link');
+        tabLinks.forEach(link => link.classList.remove('active'));
+
+        const targetPane = document.getElementById(idAbaOuSecao);
+        if (targetPane) {
+            targetPane.classList.add('active');
+        }
+
         tabLinks.forEach(link => {
-            if (link.getAttribute('onclick') && link.getAttribute('onclick').includes(idAba)) {
+            const oc = link.getAttribute('onclick') || '';
+            if (oc.includes(idAbaOuSecao)) {
                 link.classList.add('active');
             }
         });
     }
+}
 
-    // Rolagem suave até a área de resultados se estiver abaixo
+function trocarAba(evt, idAba) {
+    if (evt) evt.preventDefault();
+    sincronizarNavegacao(idAba, evt ? evt.currentTarget : null);
+
+    // Rolagem suave até a área de resultados
     const resultsSec = document.getElementById('workbench-results');
     if (resultsSec) {
         resultsSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -169,6 +196,7 @@ function trocarAba(evt, idAba) {
 
 function focarConfig(evt) {
     if (evt) evt.preventDefault();
+    sincronizarNavegacao('config', evt ? evt.currentTarget : null);
     const configSec = document.getElementById('workbench-config');
     if (configSec) {
         configSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -222,6 +250,7 @@ function alternarModoBase(modo) {
 
 function focarUploadCSV(evt) {
     if (evt) evt.preventDefault();
+    sincronizarNavegacao('upload', evt ? evt.currentTarget : null);
     alternarModoBase('upload');
     const bloco = document.getElementById('bloco-base-dados');
     if (bloco) {

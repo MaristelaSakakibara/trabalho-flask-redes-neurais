@@ -159,11 +159,18 @@ body.neural-lab-app {
     gap: 0.75rem;
     padding: 0.65rem 0.85rem;
     border-radius: var(--radius-sm);
-    color: var(--text-sidebar);
+    color: #94a3b8;
     text-decoration: none;
     font-size: 0.85rem;
     font-weight: 500;
     transition: all 0.15s ease;
+    border-left: 3px solid transparent;
+}
+
+.nav-item svg {
+    flex-shrink: 0;
+    color: #64748b;
+    transition: color 0.15s ease;
 }
 
 .nav-item:hover {
@@ -171,14 +178,19 @@ body.neural-lab-app {
     color: #ffffff;
 }
 
-.nav-item.active {
-    background-color: rgba(2, 132, 199, 0.15);
+.nav-item:hover svg {
     color: #38bdf8;
-    font-weight: 600;
 }
 
-.nav-item svg {
-    flex-shrink: 0;
+.nav-item.active {
+    background: linear-gradient(90deg, rgba(2, 132, 199, 0.22) 0%, rgba(2, 132, 199, 0.05) 100%);
+    color: #38bdf8 !important;
+    font-weight: 600;
+    border-left: 3px solid #38bdf8;
+}
+
+.nav-item.active svg {
+    color: #38bdf8 !important;
 }
 
 .sidebar-status-box {
