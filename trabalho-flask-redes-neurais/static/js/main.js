@@ -192,11 +192,166 @@ function animarCircularGauges() {
     });
 }
 
+function alternarModoBase(modo) {
+    const btnEmbutida = document.getElementById('btn-modo-embutida');
+    const btnUpload = document.getElementById('btn-modo-upload');
+    const painelEmbutida = document.getElementById('painel-base-embutida');
+    const painelUpload = document.getElementById('painel-base-upload');
+    const selectBase = document.getElementById('base');
+
+    if (modo === 'upload') {
+        if (btnEmbutida) btnEmbutida.classList.remove('active');
+        if (btnUpload) btnUpload.classList.add('active');
+        if (painelEmbutida) painelEmbutida.style.display = 'none';
+        if (painelUpload) painelUpload.style.display = 'block';
+        if (selectBase) {
+            selectBase.value = 'upload';
+            atualizarInterfaceBase();
+        }
+    } else {
+        if (btnUpload) btnUpload.classList.remove('active');
+        if (btnEmbutida) btnEmbutida.classList.add('active');
+        if (painelUpload) painelUpload.style.display = 'none';
+        if (painelEmbutida) painelEmbutida.style.display = 'block';
+        if (selectBase && selectBase.value === 'upload') {
+            selectBase.value = 'plantas';
+            atualizarInterfaceBase();
+        }
+    }
+}
+
+function focarUploadCSV(evt) {
+    if (evt) evt.preventDefault();
+    alternarModoBase('upload');
+    const bloco = document.getElementById('bloco-base-dados');
+    if (bloco) {
+        bloco.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+}
+
+function enviarCsvAjax(arquivo) {
+    if (!arquivo) return;
+
+    if (!arquivo.name.toLowerCase().endsWith('.csv')) {
+        alert("O arquivo selecionado deve possuir formato .CSV.");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('arquivo_csv', arquivo);
+
+    const btnChoose = document.querySelector('.btn-choose-file');
+    if (btnChoose) btnChoose.textContent = 'Enviando e validando...';
+
+    fetch('/api/upload_csv', {
+        method: 'POST',
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (btnChoose) btnChoose.textContent = 'Selecionar Arquivo .CSV';
+
+        if (data.status === 'sucesso') {
+            // Guarda o caminho retornado pelo servidor
+            const hiddenPath = document.getElementById('caminho_csv_carregado');
+            if (hiddenPath) hiddenPath.value = data.caminho;
+
+            // Exibe card informativo do CSV
+            const infoCard = document.getElementById('csv-info-card');
+            if (infoCard) infoCard.style.display = 'block';
+
+            document.getElementById('csv-filename').textContent = data.nome_arquivo;
+            document.getElementById('chip-linhas').innerHTML = `<strong>${data.linhas.toLocaleString('pt-BR')}</strong> amostras`;
+            document.getElementById('chip-atributos').innerHTML = `<strong>${data.atributos.length}</strong> atributos`;
+            document.getElementById('chip-classe').innerHTML = `Classe: <strong>${data.coluna_classe}</strong> (${data.classes.length} classes)`;
+
+            // Popula tabela de preview
+            const thead = document.getElementById('csv-preview-thead');
+            const tbody = document.getElementById('csv-preview-tbody');
+            if (thead && tbody && data.preview_colunas && data.preview_linhas) {
+                thead.innerHTML = '<tr>' + data.preview_colunas.map(c => `<th>${c}</th>`).join('') + '</tr>';
+                tbody.innerHTML = data.preview_linhas.map(row => 
+                    '<tr>' + row.map(v => `<td>${v}</td>`).join('') + '</tr>'
+                ).join('');
+            }
+
+            // Atualiza os seletores de atributos para a fronteira do Perceptron
+            popularSeletoresAtributos(data.atributos);
+
+            // Garante que a base 'upload' fique ativa
+            const selectBase = document.getElementById('base');
+            if (selectBase) selectBase.value = 'upload';
+        } else {
+            alert("Erro ao validar CSV: " + data.mensagem);
+        }
+    })
+    .catch(err => {
+        if (btnChoose) btnChoose.textContent = 'Selecionar Arquivo .CSV';
+        console.error("Erro na requisição:", err);
+        alert("Ocorreu uma falha na comunicação ao enviar o arquivo CSV.");
+    });
+}
+
+function limparCsvCarregado() {
+    const input = document.getElementById('arquivo_csv');
+    if (input) input.value = '';
+    const hiddenPath = document.getElementById('caminho_csv_carregado');
+    if (hiddenPath) hiddenPath.value = '';
+    const infoCard = document.getElementById('csv-info-card');
+    if (infoCard) infoCard.style.display = 'none';
+}
+
+function toggleCsvPreview(evt) {
+    if (evt) evt.preventDefault();
+    const wrap = document.getElementById('csv-preview-table-wrap');
+    const txt = document.getElementById('txt-preview-toggle');
+    if (!wrap) return;
+
+    if (wrap.style.display === 'none') {
+        wrap.style.display = 'block';
+        if (txt) txt.textContent = 'Ocultar Amostra';
+    } else {
+        wrap.style.display = 'none';
+        if (txt) txt.textContent = 'Ver Amostra dos Dados';
+    }
+}
+
+// Configura Drag & Drop na Dropzone
+function configurarDragAndDrop() {
+    const dropzone = document.getElementById('nl-dropzone');
+    if (!dropzone) return;
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropzone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropzone.classList.add('drag-over');
+        }, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropzone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropzone.classList.remove('drag-over');
+        }, false);
+    });
+
+    dropzone.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        if (files && files.length > 0) {
+            enviarCsvAjax(files[0]);
+        }
+    }, false);
+}
+
 // Inicialização e Listeners
 document.addEventListener('DOMContentLoaded', () => {
     atualizarInterfaceModelo();
     atualizarInterfaceBase();
     animarCircularGauges();
+    configurarDragAndDrop();
 
     const form = document.getElementById('form-treino');
     const btnTreinar = document.getElementById('btn-treinar');
@@ -209,11 +364,18 @@ document.addEventListener('DOMContentLoaded', () => {
         form.addEventListener('submit', (e) => {
             const base = document.getElementById('base').value;
             const uploadInput = document.getElementById('arquivo_csv');
+            const hiddenCaminho = document.getElementById('caminho_csv_carregado');
 
-            if (base === 'upload' && (!uploadInput.files || uploadInput.files.length === 0)) {
-                e.preventDefault();
-                alert("Por favor, selecione um arquivo CSV no campo de upload.");
-                return;
+            if (base === 'upload') {
+                const temArquivoInput = uploadInput.files && uploadInput.files.length > 0;
+                const temArquivoCarregado = hiddenCaminho && hiddenCaminho.value.trim() !== '';
+
+                if (!temArquivoInput && !temArquivoCarregado) {
+                    e.preventDefault();
+                    alert("Por favor, selecione ou arraste um arquivo CSV na zona de upload.");
+                    alternarModoBase('upload');
+                    return;
+                }
             }
 
             // Ativa o estado de carregamento

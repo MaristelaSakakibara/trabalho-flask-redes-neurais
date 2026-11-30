@@ -81,19 +81,20 @@ def index():
             })
 
             # Processamento de Upload de CSV (RF2)
-            caminho_upload = None
+            caminho_upload = request.form.get('caminho_csv_carregado', None)
             if base_nome == 'upload':
-                if 'arquivo_csv' not in request.files:
+                if 'arquivo_csv' in request.files and request.files['arquivo_csv'].filename != '':
+                    arquivo = request.files['arquivo_csv']
+                    if not arquivo.filename.lower().endswith('.csv'):
+                        raise dados.DadosInvalidosError("O arquivo enviado deve possuir extensão .csv.")
+                    nome_seguro = secure_filename(arquivo.filename)
+                    caminho_upload = os.path.join(app.config['UPLOAD_FOLDER'], nome_seguro)
+                    arquivo.save(caminho_upload)
+                elif caminho_upload and os.path.exists(caminho_upload):
+                    # Arquivo já carregado previamente via dropzone AJAX
+                    pass
+                else:
                     raise dados.DadosInvalidosError("Nenhum arquivo CSV foi enviado no campo de upload.")
-                arquivo = request.files['arquivo_csv']
-                if arquivo.filename == '':
-                    raise dados.DadosInvalidosError("Arquivo não selecionado para upload.")
-                if not arquivo.filename.lower().endswith('.csv'):
-                    raise dados.DadosInvalidosError("O arquivo enviado deve possuir extensão .csv.")
-
-                nome_seguro = secure_filename(arquivo.filename)
-                caminho_upload = os.path.join(app.config['UPLOAD_FOLDER'], nome_seguro)
-                arquivo.save(caminho_upload)
 
             # Carregamento e Pré-processamento sem vazamento de dados (RF2, RF5)
             dados_carregados = dados.carregar_base(
@@ -286,6 +287,56 @@ def api_atributos():
         })
     except Exception as e:
         return jsonify({'status': 'erro', 'mensagem': str(e)}), 400
+
+
+@app.route('/api/upload_csv', methods=['POST'])
+def api_upload_csv():
+    """Endpoint AJAX para upload direto de CSV com validação e preview de dados no site."""
+    if 'arquivo_csv' not in request.files:
+        return jsonify({'status': 'erro', 'mensagem': 'Nenhum arquivo enviado.'}), 400
+
+    arquivo = request.files['arquivo_csv']
+    if not arquivo or arquivo.filename == '':
+        return jsonify({'status': 'erro', 'mensagem': 'Arquivo não selecionado.'}), 400
+
+    if not arquivo.filename.lower().endswith('.csv'):
+        return jsonify({'status': 'erro', 'mensagem': 'O arquivo deve possuir formato .csv.'}), 400
+
+    nome_seguro = secure_filename(arquivo.filename)
+    caminho = os.path.join(app.config['UPLOAD_FOLDER'], nome_seguro)
+    arquivo.save(caminho)
+
+    try:
+        import pandas as pd
+        df = pd.read_csv(caminho)
+        if df.shape[1] < 2:
+            return jsonify({'status': 'erro', 'mensagem': 'O CSV deve ter no mínimo 2 colunas (atributos e classe na última coluna).'}), 400
+        if df.shape[0] < 5:
+            return jsonify({'status': 'erro', 'mensagem': 'O arquivo possui poucas amostras. Mínimo de 5 amostras exigido.'}), 400
+
+        col_classe = str(df.columns[-1])
+        col_atributos = [str(c) for c in df.columns[:-1]]
+        classes_unicas = [str(c) for c in df[col_classe].dropna().unique()][:10]
+
+        # Amostra das primeiras 3 linhas para preview visual no site
+        preview_linhas = []
+        for _, row in df.head(3).iterrows():
+            preview_linhas.append([str(v) if pd.notnull(v) else '-' for v in row.values])
+
+        return jsonify({
+            'status': 'sucesso',
+            'nome_arquivo': nome_seguro,
+            'caminho': caminho,
+            'linhas': int(df.shape[0]),
+            'colunas': int(df.shape[1]),
+            'atributos': col_atributos,
+            'coluna_classe': col_classe,
+            'classes': classes_unicas,
+            'preview_colunas': list(df.columns),
+            'preview_linhas': preview_linhas
+        })
+    except Exception as e:
+        return jsonify({'status': 'erro', 'mensagem': f'Erro ao processar arquivo CSV: {str(e)}'}), 400
 
 
 if __name__ == '__main__':
