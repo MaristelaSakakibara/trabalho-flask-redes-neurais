@@ -1652,6 +1652,69 @@ body.neural-lab-app {
     overflow-x: auto;
 }
 
+/* Simulador de Nova Amostra (Valores por Coluna) */
+.sim-inputs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+    gap: 0.85rem;
+    margin-top: 1rem;
+}
+
+.sim-inputs-grid .nl-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sim-result-box {
+    margin-top: 1.15rem;
+    padding: 0.95rem 1.15rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.88rem;
+}
+
+.sim-result-ok {
+    background-color: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-left: 4px solid #059669;
+    color: #065f46;
+}
+
+.sim-result-err {
+    background-color: #fff1f2;
+    border: 1px solid #fecdd3;
+    border-left: 4px solid #e11d48;
+    color: #9f1239;
+}
+
+.sim-res-main {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.35rem;
+}
+
+.sim-res-label {
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.sim-res-class {
+    font-family: var(--font-heading);
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #047857;
+    background-color: #dcfce7;
+    padding: 0.2rem 0.65rem;
+    border-radius: 9999px;
+}
+
+.sim-res-sub {
+    font-size: 0.78rem;
+    color: #334155;
+}
+
 /* ==========================================================================
    RESPONSIVIDADE CUIDADOSA
    ========================================================================== */

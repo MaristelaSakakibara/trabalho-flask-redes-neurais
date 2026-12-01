@@ -7,6 +7,7 @@ Atende aos Requisitos RF1 até RF12 e seções 6 a 10 do enunciado.
 import os
 import traceback
 from datetime import datetime
+import numpy as np
 from flask import Flask, render_template, request, send_file, jsonify, redirect, url_for
 from werkzeug.utils import secure_filename
 
@@ -289,9 +290,24 @@ def index():
                 'grafico_filtros_cnn': grafico_filtros_cnn,
                 'nomes_atributos': dados_carregados['nomes_atributos'],
                 'tipo_base': dados_carregados['tipo_base'],
+                'amostra_padrao': [round(float(v), 4) for v in dados_carregados['X_test_raw'][0]],
+            }
+            fator_escala = 1.0
+            if dados_carregados['tipo_base'] == 'imagem':
+                max_v = float(np.max(dados_carregados['X_train_raw']))
+                fator_escala = max_v if max_v > 1.0 else 1.0
+
+            estado_inferencia = {
+                'modelo_instancia': modelo_instancia,
+                'scaler': dados_carregados.get('scaler'),
+                'nomes_classes': [str(c) for c in dados_carregados['nomes_classes']],
+                'nomes_atributos': list(dados_carregados['nomes_atributos']),
+                'tipo_base': dados_carregados['tipo_base'],
+                'fator_escala': fator_escala,
             }
             ULTIMO_EXPERIMENTO['config'] = dict(config)
             ULTIMO_EXPERIMENTO['resultado'] = resultado
+            ULTIMO_EXPERIMENTO['inferencia'] = estado_inferencia
 
             HISTORICO_SEQ += 1
             HISTORICO_ANALISES.insert(0, {
@@ -309,6 +325,7 @@ def index():
                 'perda_final': resultado['perda_final'],
                 'config': dict(config),
                 'resultado': resultado,
+                'inferencia': estado_inferencia,
             })
             del HISTORICO_ANALISES[15:]
             historico_ativo_id = HISTORICO_SEQ
@@ -329,6 +346,7 @@ def index():
                     historico_ativo_id = item['id']
                     ULTIMO_EXPERIMENTO['config'] = dict(config)
                     ULTIMO_EXPERIMENTO['resultado'] = resultado
+                    ULTIMO_EXPERIMENTO['inferencia'] = item.get('inferencia')
                     break
 
     return render_template(
@@ -449,6 +467,66 @@ def api_upload_csv():
         })
     except Exception as e:
         return jsonify({'status': 'erro', 'mensagem': f'Erro ao processar arquivo CSV: {str(e)}'}), 400
+
+
+@app.route('/api/prever', methods=['POST'])
+def api_prever():
+    """Executa inferência em tempo real com valores customizados para cada coluna."""
+    inf = ULTIMO_EXPERIMENTO.get('inferencia')
+    cfg = ULTIMO_EXPERIMENTO.get('config')
+    if not inf or not cfg:
+        return jsonify({'status': 'erro', 'mensagem': 'Execute um treinamento primeiro para testar uma nova amostra.'}), 400
+
+    try:
+        payload = request.get_json(silent=True) or {}
+        valores_raw = payload.get('valores', [])
+        nomes_atributos = inf['nomes_atributos']
+
+        if len(valores_raw) != len(nomes_atributos):
+            return jsonify({
+                'status': 'erro',
+                'mensagem': f'Informe exatamente {len(nomes_atributos)} valores (um para cada coluna).'
+            }), 400
+
+        valores_num = []
+        for idx, val in enumerate(valores_raw):
+            try:
+                v_float = float(str(val).strip().replace(',', '.'))
+                if not np.isfinite(v_float):
+                    raise ValueError()
+                valores_num.append(v_float)
+            except ValueError:
+                return jsonify({
+                    'status': 'erro',
+                    'mensagem': f'Valor inválido na coluna "{nomes_atributos[idx]}": "{val}". Informe um número válido.'
+                }), 400
+
+        X_in = np.array([valores_num], dtype=np.float32)
+        if inf['tipo_base'] == 'imagem':
+            X_proc = (X_in / inf['fator_escala']).astype(np.float32)
+            if cfg.get('modelo') == 'cnn':
+                X_proc_model = X_proc.reshape((-1, 8, 8))
+            else:
+                X_proc_model = X_proc
+        else:
+            scaler = inf.get('scaler')
+            X_proc = scaler.transform(X_in).astype(np.float32) if scaler is not None else X_in
+            X_proc_model = X_proc
+
+        pred_idx = int(inf['modelo_instancia'].predict(X_proc_model)[0])
+        nomes_classes = inf['nomes_classes']
+        classe_prevista = nomes_classes[pred_idx] if 0 <= pred_idx < len(nomes_classes) else str(pred_idx)
+
+        return jsonify({
+            'status': 'sucesso',
+            'classe_prevista': classe_prevista,
+            'indice_classe': pred_idx,
+            'modelo': str(cfg.get('modelo', '')).upper(),
+            'valores_originais': [round(float(x), 4) for x in valores_num],
+            'valores_padronizados': [round(float(x), 4) for x in X_proc.flatten().tolist()[:12]],
+        })
+    except Exception as e:
+        return jsonify({'status': 'erro', 'mensagem': f'Falha ao classificar amostra: {str(e)}'}), 500
 
 
 if __name__ == '__main__':

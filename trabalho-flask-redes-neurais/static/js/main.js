@@ -543,3 +543,65 @@ function gerarRelatorioTestePDF(evt) {
     // Dispara a caixa de diálogo nativa do navegador para salvar em PDF
     window.print();
 }
+
+function restaurarAmostraExemplo() {
+    document.querySelectorAll('.sim-input-col').forEach(inp => {
+        inp.value = inp.getAttribute('data-default') || '0';
+    });
+}
+
+function zerarCamposAmostra() {
+    document.querySelectorAll('.sim-input-col').forEach(inp => {
+        inp.value = '0';
+    });
+}
+
+function preverNovaAmostra() {
+    const inputs = document.querySelectorAll('.sim-input-col');
+    const box = document.getElementById('simulador-resultado');
+    const btn = document.getElementById('btn-prever-amostra');
+    if (!inputs.length || !box) return;
+
+    const valores = Array.from(inputs).map(inp => inp.value.trim());
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Classificando...';
+    }
+
+    fetch('/api/prever', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ valores })
+    })
+    .then(res => res.json())
+    .then(data => {
+        box.style.display = 'block';
+        if (data.status === 'sucesso') {
+            box.className = 'sim-result-box sim-result-ok';
+            box.innerHTML = `
+                <div class="sim-res-main">
+                    <span class="sim-res-label">Classe Prevista (${data.modelo}):</span>
+                    <span class="sim-res-class">${data.classe_prevista}</span>
+                </div>
+                <div class="sim-res-sub">
+                    Entradas padronizadas aplicadas ao modelo: <code>[${data.valores_padronizados.join(', ')}${data.valores_originais.length > 12 ? ', ...' : ''}]</code>
+                </div>
+            `;
+        } else {
+            box.className = 'sim-result-box sim-result-err';
+            box.innerHTML = `<strong>Erro:</strong> ${data.mensagem}`;
+        }
+    })
+    .catch(err => {
+        box.style.display = 'block';
+        box.className = 'sim-result-box sim-result-err';
+        box.innerHTML = '<strong>Erro de comunicação:</strong> não foi possível classificar a amostra.';
+        console.error(err);
+    })
+    .finally(() => {
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'Classificar Amostra';
+        }
+    });
+}

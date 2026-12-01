@@ -698,6 +698,40 @@
                                     <img src="data:image/png;base64,{{ resultado.grafico_cm }}" alt="Matriz de Confusão" class="responsive-plot" style="max-width: 520px;">
                                 </div>
                             </div>
+
+                            <!-- Simulador: Testar Nova Amostra com Valor Diferente por Coluna -->
+                            {% if resultado.nomes_atributos %}
+                            <div class="nl-card chart-card" id="card-simulador-amostra">
+                                <div class="chart-header" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
+                                    <div>
+                                        <h3>Testar Nova Amostra — Valores por Coluna</h3>
+                                        <p>Insira um valor diferente para cada atributo da base e classifique usando o modelo já treinado (com o mesmo escalonador do treino).</p>
+                                    </div>
+                                    <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+                                        <button type="button" class="btn-action btn-outline" onclick="restaurarAmostraExemplo()" title="Preencher com valores reais da amostra de teste">Carregar Exemplo</button>
+                                        <button type="button" class="btn-action btn-outline" onclick="zerarCamposAmostra()" title="Zerar todas as colunas">Zerar</button>
+                                        <button type="button" class="btn-action btn-primary-sm" id="btn-prever-amostra" onclick="preverNovaAmostra()">Classificar Amostra</button>
+                                    </div>
+                                </div>
+
+                                <div class="sim-inputs-grid" id="sim-inputs-grid">
+                                    {% for nome_col in resultado.nomes_atributos %}
+                                    <div class="field-wrap">
+                                        <label for="sim_col_{{ loop.index0 }}" class="nl-label" title="{{ nome_col }}">{{ loop.index }}. {{ nome_col }}</label>
+                                        <input type="text"
+                                               inputmode="decimal"
+                                               id="sim_col_{{ loop.index0 }}"
+                                               class="nl-input sim-input-col"
+                                               data-default="{{ resultado.amostra_padrao[loop.index0] if resultado.amostra_padrao else '0' }}"
+                                               value="{{ resultado.amostra_padrao[loop.index0] if resultado.amostra_padrao else '0' }}"
+                                               placeholder="Ex.: 0.5 ou 0,5">
+                                    </div>
+                                    {% endfor %}
+                                </div>
+
+                                <div id="simulador-resultado" class="sim-result-box" style="display: none;"></div>
+                            </div>
+                            {% endif %}
                         </div>
 
                         <!-- ABA 2: PESOS & BIAS (ITEM CENTRAL 2,0 PONTOS - RF9) -->
