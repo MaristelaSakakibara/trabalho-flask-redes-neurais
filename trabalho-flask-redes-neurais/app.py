@@ -12,6 +12,7 @@ from werkzeug.utils import secure_filename
 import dados
 import modelos
 import graficos
+import relatorio_teste_pdf
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'chave-secreta-trabalho-integrador-aprm'
@@ -19,6 +20,9 @@ app.config['UPLOAD_FOLDER'] = os.path.join(os.path.dirname(os.path.abspath(__fil
 app.config['MAX_CONTENT_LENGTH'] = 32 * 1024 * 1024  # Limite de 32MB para upload
 
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+
+# Armazena em memória o último experimento para download instantâneo do PDF do teste
+ULTIMO_EXPERIMENTO = {'config': None, 'resultado': None}
 
 
 @app.route('/', methods=['GET', 'POST'])
@@ -255,6 +259,8 @@ def index():
                 'nomes_atributos': dados_carregados['nomes_atributos'],
                 'tipo_base': dados_carregados['tipo_base'],
             }
+            ULTIMO_EXPERIMENTO['config'] = dict(config)
+            ULTIMO_EXPERIMENTO['resultado'] = resultado
 
         except dados.DadosInvalidosError as e:
             erro = str(e)
@@ -272,6 +278,25 @@ def download_relatorio():
     if os.path.exists(caminho_relatorio):
         return send_file(caminho_relatorio, as_attachment=True, download_name='relatorio_trabalho_integrador.pdf')
     return "Relatório PDF ainda não gerado.", 404
+
+
+@app.route('/download_relatorio_teste', methods=['GET'])
+def download_relatorio_teste():
+    """Gera e baixa instantaneamente o PDF leve do último teste executado."""
+    if not ULTIMO_EXPERIMENTO.get('resultado') or not ULTIMO_EXPERIMENTO.get('config'):
+        return "Nenhum experimento foi executado ainda para gerar o relatório do teste.", 404
+
+    cfg = ULTIMO_EXPERIMENTO['config']
+    res = ULTIMO_EXPERIMENTO['resultado']
+    pdf_buffer = relatorio_teste_pdf.gerar_pdf_experimento_bytes(cfg, res)
+    nome_modelo = str(cfg.get('modelo', 'modelo')).lower()
+    nome_base = str(cfg.get('base', 'base')).lower()
+    return send_file(
+        pdf_buffer,
+        as_attachment=True,
+        mimetype='application/pdf',
+        download_name=f"relatorio_teste_{nome_modelo}_{nome_base}.pdf"
+    )
 
 
 @app.route('/api/atributos', methods=['GET'])
