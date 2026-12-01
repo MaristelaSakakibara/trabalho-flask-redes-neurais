@@ -15,3 +15,6 @@ venv/
 # Uploads temporários (manter .gitkeep)
 uploads/*
 !uploads/.gitkeep
+
+# IDE
+.idea/
