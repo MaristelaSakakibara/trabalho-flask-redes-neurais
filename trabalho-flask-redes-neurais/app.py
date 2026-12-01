@@ -38,7 +38,11 @@ def _resumo_historico():
             'ativacao': item['ativacao'],
             'epocas': item['epocas'],
             'taxa_aprendizado': item['taxa_aprendizado'],
+            'batch_size': item['batch_size'],
+            'semente': item['semente'],
+            'acc_treino': item['acc_treino'],
             'acc_teste': item['acc_teste'],
+            'perda_final': item['perda_final'],
         }
         for item in HISTORICO_ANALISES
     ]
@@ -298,7 +302,11 @@ def index():
                 'ativacao': ativacao.upper(),
                 'epocas': epocas,
                 'taxa_aprendizado': taxa_aprendizado,
+                'batch_size': batch_size,
+                'semente': semente,
+                'acc_treino': resultado['acc_treino'],
                 'acc_teste': resultado['acc_teste'],
+                'perda_final': resultado['perda_final'],
                 'config': dict(config),
                 'resultado': resultado,
             })
@@ -351,12 +359,22 @@ def download_relatorio():
 
 @app.route('/download_relatorio_teste', methods=['GET'])
 def download_relatorio_teste():
-    """Gera e baixa instantaneamente o PDF leve do último teste executado."""
-    if not ULTIMO_EXPERIMENTO.get('resultado') or not ULTIMO_EXPERIMENTO.get('config'):
+    """Gera e baixa instantaneamente o PDF leve do último teste executado (ou de um item do histórico)."""
+    cfg = ULTIMO_EXPERIMENTO.get('config')
+    res = ULTIMO_EXPERIMENTO.get('resultado')
+
+    hist_id_str = request.args.get('historico_id')
+    if hist_id_str and hist_id_str.isdigit():
+        hist_id = int(hist_id_str)
+        for item in HISTORICO_ANALISES:
+            if item['id'] == hist_id:
+                cfg = item['config']
+                res = item['resultado']
+                break
+
+    if not res or not cfg:
         return "Nenhum experimento foi executado ainda para gerar o relatório do teste.", 404
 
-    cfg = ULTIMO_EXPERIMENTO['config']
-    res = ULTIMO_EXPERIMENTO['resultado']
     pdf_buffer = relatorio_teste_pdf.gerar_pdf_experimento_bytes(cfg, res)
     nome_modelo = str(cfg.get('modelo', 'modelo')).lower()
     nome_base = str(cfg.get('base', 'base')).lower()

@@ -163,6 +163,7 @@ function sincronizarNavegacao(idAbaOuSecao, elementoClicado) {
             'aba-metricas': 'nav-metricas',
             'aba-pesos': 'nav-pesos',
             'aba-especifica': 'nav-especifica',
+            'historico': 'nav-historico',
             'guia': 'nav-guia'
         };
         const targetId = mapaNav[idAbaOuSecao];
@@ -211,6 +212,24 @@ function focarConfig(evt) {
     const configSec = document.getElementById('workbench-config');
     if (configSec) {
         configSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}
+
+function abrirHistorico(evt) {
+    if (evt) evt.preventDefault();
+    sincronizarNavegacao('historico', document.getElementById('nav-historico'));
+
+    const histSec = document.getElementById('workbench-historico');
+    if (histSec) {
+        histSec.style.display = 'block';
+        histSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}
+
+function fecharHistorico() {
+    const histSec = document.getElementById('workbench-historico');
+    if (histSec) {
+        histSec.style.display = 'none';
     }
 }
 
