@@ -412,12 +412,53 @@ function configurarDragAndDrop() {
     }, false);
 }
 
+// Controle da Barra Lateral (Desktop: recolher/expandir | Mobile: drawer)
+function toggleSidebar() {
+    const layout = document.getElementById('app-layout');
+    if (!layout) return;
+
+    if (window.innerWidth <= 768) {
+        layout.classList.toggle('sidebar-open');
+    } else {
+        const collapsed = layout.classList.toggle('sidebar-collapsed');
+        try {
+            localStorage.setItem('nl-sidebar-collapsed', collapsed ? '1' : '0');
+        } catch (e) {}
+    }
+}
+
+function fecharSidebarMobile() {
+    const layout = document.getElementById('app-layout');
+    if (layout) {
+        layout.classList.remove('sidebar-open');
+    }
+}
+
 // Inicialização e Listeners
 document.addEventListener('DOMContentLoaded', () => {
     atualizarInterfaceModelo();
     atualizarInterfaceBase();
     animarCircularGauges();
     configurarDragAndDrop();
+
+    // Restaura preferência da barra lateral no desktop
+    const layout = document.getElementById('app-layout');
+    if (layout && window.innerWidth > 768) {
+        try {
+            if (localStorage.getItem('nl-sidebar-collapsed') === '1') {
+                layout.classList.add('sidebar-collapsed');
+            }
+        } catch (e) {}
+    }
+
+    // Fecha o drawer automaticamente ao clicar em qualquer item no mobile
+    document.querySelectorAll('.app-sidebar .nav-item').forEach(item => {
+        item.addEventListener('click', () => {
+            if (window.innerWidth <= 768) {
+                fecharSidebarMobile();
+            }
+        });
+    });
 
     const form = document.getElementById('form-treino');
     const btnTreinar = document.getElementById('btn-treinar');
