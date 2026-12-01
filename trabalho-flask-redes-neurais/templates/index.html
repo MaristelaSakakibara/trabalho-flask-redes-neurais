@@ -671,6 +671,10 @@
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
                                 <span>Visualização Específica do Modelo</span>
                             </button>
+                            <button type="button" class="nl-tab-link" onclick="trocarAba(event, 'aba-simulador')">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+                                <span>Testar Nova Amostra</span>
+                            </button>
                         </div>
 
                         <!-- ABA 1: MÉTRICAS & MATRIZ DE CONFUSÃO -->
@@ -698,8 +702,10 @@
                                     <img src="data:image/png;base64,{{ resultado.grafico_cm }}" alt="Matriz de Confusão" class="responsive-plot" style="max-width: 520px;">
                                 </div>
                             </div>
+                        </div>
 
-                            <!-- Simulador: Testar Nova Amostra com Valor Diferente por Coluna -->
+                        <!-- ABA 4: TESTAR NOVA AMOSTRA (VALORES POR COLUNA) -->
+                        <div id="aba-simulador" class="tab-pane">
                             {% if resultado.nomes_atributos %}
                             <div class="nl-card chart-card" id="card-simulador-amostra">
                                 <div class="chart-header" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
