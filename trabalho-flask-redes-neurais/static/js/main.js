@@ -453,3 +453,23 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 });
+
+function gerarRelatorioTestePDF(evt) {
+    if (evt) evt.preventDefault();
+
+    const relatorioContainer = document.getElementById('relatorio-teste-print');
+    if (!relatorioContainer) {
+        alert("Nenhum experimento foi processado ainda nesta sessão. Configure os parâmetros e execute o treinamento primeiro para gerar o relatório individual deste teste.");
+        return;
+    }
+
+    // Atualiza data e hora da emissão
+    const elData = document.getElementById('print-data-emissao');
+    if (elData) {
+        const agora = new Date();
+        elData.textContent = agora.toLocaleDateString('pt-BR') + ' às ' + agora.toLocaleTimeString('pt-BR');
+    }
+
+    // Dispara a caixa de diálogo nativa do navegador para salvar em PDF
+    window.print();
+}

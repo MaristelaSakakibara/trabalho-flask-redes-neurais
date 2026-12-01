@@ -89,7 +89,18 @@
                     </svg>
                     <span>Guia do Aluno & Arguição</span>
                 </a>
-                <a href="{{ url_for('download_relatorio') }}" class="nav-item">
+                {% if resultado %}
+                <a href="javascript:void(0)" class="nav-item" id="nav-relatorio-teste" onclick="gerarRelatorioTestePDF(event)" style="color: #38bdf8;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                    </svg>
+                    <span>Relatório Deste Teste (PDF)</span>
+                </a>
+                {% endif %}
+                <a href="{{ url_for('download_relatorio') }}" class="nav-item" title="Baixar relatório de 4 páginas com experimentos do edital">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                         <polyline points="14 2 14 8 20 8"></polyline>
@@ -97,7 +108,7 @@
                         <line x1="16" y1="17" x2="8" y2="17"></line>
                         <polyline points="10 9 9 9 8 9"></polyline>
                     </svg>
-                    <span>Relatório Técnico (PDF)</span>
+                    <span>Relatório Geral da Disciplina</span>
                 </a>
             </nav>
 
@@ -138,13 +149,24 @@
                         </svg>
                         <span>Guia do Aluno & Arguição</span>
                     </button>
-                    <a href="{{ url_for('download_relatorio') }}" class="btn-action btn-outline">
+                    {% if resultado %}
+                    <button type="button" class="btn-action btn-primary" onclick="gerarRelatorioTestePDF(event)" style="background-color: var(--accent-petrol); color: #ffffff; font-weight: 600; border: none; display: inline-flex; align-items: center; gap: 0.45rem;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                        </svg>
+                        <span>Relatório Deste Teste (PDF)</span>
+                    </button>
+                    {% endif %}
+                    <a href="{{ url_for('download_relatorio') }}" class="btn-action btn-outline" title="Baixar relatório de 4 páginas com experimentos do edital">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                             <polyline points="7 10 12 15 17 10"></polyline>
                             <line x1="12" y1="15" x2="12" y2="3"></line>
                         </svg>
-                        <span>Baixar Relatório (PDF)</span>
+                        <span>Relatório Geral da Disciplina</span>
                     </a>
                 </div>
             </header>
@@ -491,8 +513,12 @@
                                 </div>
                                 <h2 class="banner-title">{{ resultado.base_resumo }}</h2>
                             </div>
-                            <div class="banner-right">
-                                <span class="execution-stamp">Treinamento concluído com convergência de gradiente</span>
+                            <div class="banner-right" style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+                                <button type="button" class="btn-action btn-primary" onclick="gerarRelatorioTestePDF(event)" style="display: inline-flex; align-items: center; gap: 0.45rem; background-color: var(--accent-petrol); color: #ffffff; font-weight: 700; border: none; padding: 0.55rem 1rem; border-radius: var(--radius-sm); cursor: pointer; box-shadow: 0 2px 4px rgba(2, 132, 199, 0.25);">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                                    <span>Gerar Relatório Deste Teste (PDF)</span>
+                                </button>
+                                <span class="execution-stamp">Treinamento concluído com convergência</span>
                             </div>
                         </div>
 
@@ -729,6 +755,179 @@
                                 </div>
                             </div>
                             {% endif %}
+                        </div>
+
+                        <!-- ========================================================= -->
+                        <!-- RELATÓRIO DO TESTE ATUAL PARA IMPRESSÃO / SALVAR COMO PDF -->
+                        <!-- ========================================================= -->
+                        <div id="relatorio-teste-print">
+                            <div class="print-header">
+                                <div>
+                                    <h1 class="print-title">Neural Lab — Relatório do Experimento</h1>
+                                    <p class="print-subtitle">Aprendizado de Máquina (PEPAPRM) • Rastreamento Integral de Parâmetros</p>
+                                </div>
+                                <div class="print-meta-right">
+                                    <div><strong>Emissão:</strong> <span id="print-data-emissao">Data do Treinamento</span></div>
+                                    <div><strong>Status:</strong> Convergência com Sucesso</div>
+                                </div>
+                            </div>
+
+                            <div class="print-section-title">1. Ficha Técnica do Experimento</div>
+                            <div class="print-params-grid">
+                                <div class="print-param-item">
+                                    <span class="print-param-label">Modelo</span>
+                                    <span class="print-param-value">{{ resultado.modelo }}</span>
+                                </div>
+                                <div class="print-param-item">
+                                    <span class="print-param-label">Base de Dados</span>
+                                    <span class="print-param-value">{{ resultado.base_resumo }}</span>
+                                </div>
+                                <div class="print-param-item">
+                                    <span class="print-param-label">Função de Ativação</span>
+                                    <span class="print-param-value">{{ config.ativacao | upper }}</span>
+                                </div>
+                                <div class="print-param-item">
+                                    <span class="print-param-label">Taxa de Aprendizado (η)</span>
+                                    <span class="print-param-value">{{ config.taxa_aprendizado }}</span>
+                                </div>
+                                <div class="print-param-item">
+                                    <span class="print-param-label">Épocas Processadas</span>
+                                    <span class="print-param-value">{{ resultado.total_epocas }}</span>
+                                </div>
+                                <div class="print-param-item">
+                                    <span class="print-param-label">Tamanho do Lote</span>
+                                    <span class="print-param-value">{{ config.batch_size }}</span>
+                                </div>
+                                <div class="print-param-item">
+                                    <span class="print-param-label">Proporção Teste</span>
+                                    <span class="print-param-value">{{ config.teste_prop }}</span>
+                                </div>
+                                <div class="print-param-item">
+                                    <span class="print-param-label">Semente (Seed)</span>
+                                    <span class="print-param-value">{{ config.semente }}</span>
+                                </div>
+                                {% if config.modelo == 'perceptron' %}
+                                <div class="print-param-item" style="grid-column: span 2;">
+                                    <span class="print-param-label">Atributos da Fronteira 2D (RF10)</span>
+                                    <span class="print-param-value">
+                                        {% if resultado.nomes_atributos and config.feat_x < resultado.nomes_atributos|length and config.feat_y < resultado.nomes_atributos|length %}
+                                            {{ resultado.nomes_atributos[config.feat_x] }} (X) × {{ resultado.nomes_atributos[config.feat_y] }} (Y)
+                                        {% else %}
+                                            Atributo {{ config.feat_x }} × Atributo {{ config.feat_y }}
+                                        {% endif %}
+                                    </span>
+                                </div>
+                                {% elif config.modelo == 'mlp' %}
+                                <div class="print-param-item" style="grid-column: span 2;">
+                                    <span class="print-param-label">Arquitetura Oculta (MLP)</span>
+                                    <span class="print-param-value">Camadas: [{{ config.camadas_ocultas }}]</span>
+                                </div>
+                                {% elif config.modelo == 'cnn' %}
+                                <div class="print-param-item" style="grid-column: span 2;">
+                                    <span class="print-param-label">Camada Convolucional (CNN)</span>
+                                    <span class="print-param-value">{{ config.num_filtros }} filtros • Kernel {{ config.kernel_size }}×{{ config.kernel_size }}</span>
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="print-section-title">2. Métricas de Desempenho e Generalização</div>
+                            <div class="print-kpis-row">
+                                <div class="print-kpi-card">
+                                    <div class="print-kpi-label">Acurácia de Treinamento</div>
+                                    <div class="print-kpi-value">{{ resultado.acc_treino }}</div>
+                                </div>
+                                <div class="print-kpi-card">
+                                    <div class="print-kpi-label">Acurácia de Teste (Generalização)</div>
+                                    <div class="print-kpi-value">{{ resultado.acc_teste }}</div>
+                                </div>
+                                <div class="print-kpi-card">
+                                    <div class="print-kpi-label">Perda Final (Loss)</div>
+                                    <div class="print-kpi-value">{{ resultado.perda_final }}</div>
+                                </div>
+                            </div>
+
+                            <div class="print-section-title">3. Curvas de Convergência & Matriz de Confusão</div>
+                            <div class="print-grid-2-plots print-avoid-break">
+                                <div class="print-plot-box">
+                                    <div class="print-plot-title">Curvas de Perda e Acurácia por Época</div>
+                                    <img src="data:image/png;base64,{{ resultado.grafico_perda_acc }}" alt="Perda e Acurácia">
+                                </div>
+                                <div class="print-plot-box">
+                                    <div class="print-plot-title">Matriz de Confusão (Conjunto de Teste)</div>
+                                    <img src="data:image/png;base64,{{ resultado.grafico_cm }}" alt="Matriz de Confusão">
+                                </div>
+                            </div>
+
+                            <div class="print-section-title print-page-break">4. Ajuste de Pesos e Bias (RF9)</div>
+                            <div class="print-avoid-break">
+                                <table class="print-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Época</th>
+                                            <th>Bias (b)</th>
+                                            {% for col in resultado.tabela_params.colunas_pesos %}
+                                            <th>{{ col }}</th>
+                                            {% endfor %}
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for linha in resultado.tabela_params.linhas %}
+                                        <tr>
+                                            <td><strong>{{ linha.epoca }}</strong></td>
+                                            <td>{{ linha.bias }}</td>
+                                            {% for p in linha.pesos %}
+                                            <td>{{ p }}</td>
+                                            {% endfor %}
+                                        </tr>
+                                        {% endfor %}
+                                        {% if resultado.tabela_params.linha_delta %}
+                                        <tr class="linha-delta">
+                                            <td><strong>{{ resultado.tabela_params.linha_delta.epoca }}</strong></td>
+                                            <td><strong>{{ resultado.tabela_params.linha_delta.bias }}</strong></td>
+                                            {% for dp in resultado.tabela_params.linha_delta.pesos %}
+                                            <td><strong>{{ dp }}</strong></td>
+                                            {% endfor %}
+                                        </tr>
+                                        {% endif %}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="print-grid-2-plots print-avoid-break">
+                                <div class="print-plot-box">
+                                    <div class="print-plot-title">Trajetória dos Pesos e Bias ao Longo das Épocas</div>
+                                    <img src="data:image/png;base64,{{ resultado.grafico_pesos }}" alt="Trajetória de Pesos">
+                                </div>
+                                <div class="print-plot-box">
+                                    <div class="print-plot-title">Norma da Variação dos Pesos (||ΔW||_F) por Época</div>
+                                    <img src="data:image/png;base64,{{ resultado.grafico_norma }}" alt="Norma de Frobenius">
+                                </div>
+                            </div>
+
+                            <div class="print-section-title print-avoid-break">5. Visualização Espacial Específica do Modelo</div>
+                            <div class="print-avoid-break" style="text-align: center; margin-bottom: 8px;">
+                                {% if resultado.grafico_fronteira %}
+                                <div class="print-plot-box">
+                                    <div class="print-plot-title">Fronteira de Decisão 2D nas Épocas 0, 1, 5 e Final (RF10)</div>
+                                    <img src="data:image/png;base64,{{ resultado.grafico_fronteira }}" alt="Fronteira 2D" style="max-height: 250px !important;">
+                                </div>
+                                {% elif resultado.grafico_mapa_mlp %}
+                                <div class="print-plot-box">
+                                    <div class="print-plot-title">Mapas Térmicos dos Pesos: Inicial vs Final (MLP)</div>
+                                    <img src="data:image/png;base64,{{ resultado.grafico_mapa_mlp }}" alt="Heatmaps MLP" style="max-height: 250px !important;">
+                                </div>
+                                {% elif resultado.grafico_filtros_cnn %}
+                                <div class="print-plot-box">
+                                    <div class="print-plot-title">Filtros Convolucionais Aprendidos: Antes vs Depois (RF11)</div>
+                                    <img src="data:image/png;base64,{{ resultado.grafico_filtros_cnn }}" alt="Filtros CNN" style="max-height: 250px !important;">
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="print-footer print-avoid-break">
+                                <div>Pré-processamento: StandardScaler fitado exclusivamente no conjunto de treino (RF5 — Zero Data Leakage).</div>
+                                <div>Neural Lab • PEPAPRM 2026</div>
+                            </div>
                         </div>
 
                     </div>

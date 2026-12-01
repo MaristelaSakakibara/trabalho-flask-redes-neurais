@@ -1490,3 +1490,243 @@ body.neural-lab-app {
         align-items: stretch;
     }
 }
+
+/* ==========================================================================
+   ESTILOS DE IMPRESSÃO / GERAÇÃO DE RELATÓRIO PDF DINÂMICO (@media print)
+   ========================================================================== */
+#relatorio-teste-print {
+    display: none;
+}
+
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 10mm 12mm 12mm 12mm;
+    }
+
+    /* Oculta toda a interface interativa do sistema */
+    body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+        font-size: 8.8pt !important;
+        line-height: 1.35 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .app-sidebar,
+    .app-topbar,
+    .workbench-card,
+    .form-box,
+    .nl-overlay,
+    .results-status-banner,
+    .results-tab-bar,
+    .tab-pane,
+    .guide-full-card,
+    .empty-workbench-card,
+    .btn-action,
+    .btn-primary-action,
+    .nav-item,
+    .sidebar-status-box,
+    .gauges-dashboard-grid,
+    #loading-overlay,
+    .no-print {
+        display: none !important;
+    }
+
+    .app-layout,
+    .app-main,
+    .app-content-body,
+    .results-wrapper,
+    .active-results-container {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: transparent !important;
+    }
+
+    /* Exibe exclusivamente o relatório técnico impresso */
+    #relatorio-teste-print {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .print-header {
+        border-bottom: 2px solid #0f2b48;
+        padding-bottom: 6px;
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+    }
+
+    .print-title {
+        font-size: 13.5pt;
+        font-weight: 800;
+        color: #0f2b48;
+        margin: 0 0 2px 0;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+    }
+
+    .print-subtitle {
+        font-size: 8.2pt;
+        color: #475569;
+        margin: 0;
+    }
+
+    .print-meta-right {
+        text-align: right;
+        font-size: 7.8pt;
+        color: #64748b;
+        line-height: 1.3;
+    }
+
+    .print-section-title {
+        font-size: 9.5pt;
+        font-weight: 700;
+        color: #0f2b48;
+        border-bottom: 1px solid #cbd5e1;
+        padding-bottom: 2px;
+        margin: 10px 0 6px 0;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+
+    .print-params-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 5px;
+        margin-bottom: 8px;
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        padding: 6px 8px;
+    }
+
+    .print-param-item {
+        font-size: 7.8pt;
+    }
+
+    .print-param-label {
+        font-weight: 700;
+        color: #475569;
+        display: block;
+        font-size: 7pt;
+        text-transform: uppercase;
+    }
+
+    .print-param-value {
+        font-weight: 600;
+        color: #0f172a;
+    }
+
+    .print-kpis-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+
+    .print-kpi-card {
+        border: 1px solid #cbd5e1;
+        border-radius: 4px;
+        padding: 5px 8px;
+        text-align: center;
+        background-color: #ffffff;
+    }
+
+    .print-kpi-label {
+        font-size: 7.2pt;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+    }
+
+    .print-kpi-value {
+        font-size: 12pt;
+        font-weight: 800;
+        color: #0369a1;
+    }
+
+    .print-grid-2-plots {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+
+    .print-plot-box {
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        padding: 4px;
+        text-align: center;
+        background: #ffffff;
+    }
+
+    .print-plot-box img {
+        width: 100% !important;
+        height: auto !important;
+        max-height: 180px !important;
+        object-fit: contain !important;
+    }
+
+    .print-plot-title {
+        font-size: 7.6pt;
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: 3px;
+    }
+
+    .print-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 7.2pt;
+        margin-bottom: 8px;
+    }
+
+    .print-table th, .print-table td {
+        padding: 3px 5px;
+        border: 1px solid #cbd5e1;
+        text-align: left;
+    }
+
+    .print-table th {
+        background-color: #f1f5f9;
+        font-weight: 700;
+        color: #334155;
+    }
+
+    .print-table .linha-delta td {
+        background-color: #f0fdf4 !important;
+        font-weight: 700;
+        color: #166534;
+    }
+
+    .print-avoid-break {
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+
+    .print-page-break {
+        page-break-before: always;
+        break-before: page;
+    }
+
+    .print-footer {
+        margin-top: 10px;
+        border-top: 1px solid #cbd5e1;
+        padding-top: 5px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 7pt;
+        color: #64748b;
+    }
+}
