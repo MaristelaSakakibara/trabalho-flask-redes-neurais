@@ -54,10 +54,16 @@ def index():
             base_nome = request.form.get('base', 'plantas').lower()
             ativacao = request.form.get('ativacao', 'sigmoide').lower()
 
-            taxa_aprendizado = float(request.form.get('taxa_aprendizado', 0.1))
+            taxa_str = str(request.form.get('taxa_aprendizado', '0.1')).strip().replace(',', '.')
+            taxa_aprendizado = float(taxa_str)
+            if not (0.0001 <= taxa_aprendizado <= 2.0):
+                raise dados.DadosInvalidosError("A taxa de aprendizado deve estar entre 0.0001 e 2.0.")
             epocas = int(request.form.get('epocas', 50))
             batch_size = int(request.form.get('batch_size', 16))
-            teste_prop = float(request.form.get('teste_prop', 0.25))
+            teste_str = str(request.form.get('teste_prop', '0.25')).strip().replace(',', '.')
+            teste_prop = float(teste_str)
+            if not (0.10 <= teste_prop <= 0.50):
+                raise dados.DadosInvalidosError("A proporção de teste deve estar entre 0.10 (10%) e 0.50 (50%).")
             semente = int(request.form.get('semente', 42))
 
             camadas_str = request.form.get('camadas_ocultas', '32')

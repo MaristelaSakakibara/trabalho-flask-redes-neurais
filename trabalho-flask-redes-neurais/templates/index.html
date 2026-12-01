@@ -368,8 +368,8 @@
                                     <div class="grid-2-col">
                                         <div class="field-wrap">
                                             <label for="taxa_aprendizado" class="nl-label">Taxa de Aprendizado (&eta;)</label>
-                                            <input type="number" step="0.001" min="0.0001" max="2.0" name="taxa_aprendizado" id="taxa_aprendizado" class="nl-input" value="{{ config.taxa_aprendizado }}">
-                                            <span class="nl-hint">Ex.: 0.05 a 0.1</span>
+                                            <input type="text" inputmode="decimal" name="taxa_aprendizado" id="taxa_aprendizado" class="nl-input" value="{{ config.taxa_aprendizado }}" placeholder="Ex.: 0.1 ou 0,1">
+                                            <span class="nl-hint">Ex.: 0.05 a 0.1 (aceita ponto ou vírgula)</span>
                                         </div>
                                         <div class="field-wrap">
                                             <label for="epocas" class="nl-label">Número de Épocas</label>
@@ -386,8 +386,8 @@
                                         </div>
                                         <div class="field-wrap">
                                             <label for="teste_prop" class="nl-label">Proporção Teste (%)</label>
-                                            <input type="number" step="0.05" min="0.10" max="0.50" name="teste_prop" id="teste_prop" class="nl-input" value="{{ config.teste_prop }}">
-                                            <span class="nl-hint">Ex.: 0.25 (25% para teste)</span>
+                                            <input type="text" inputmode="decimal" name="teste_prop" id="teste_prop" class="nl-input" value="{{ config.teste_prop }}" placeholder="Ex.: 0.25 ou 0,25">
+                                            <span class="nl-hint">Ex.: 0.25 ou 0,25 (10% a 50%)</span>
                                         </div>
                                     </div>
 
