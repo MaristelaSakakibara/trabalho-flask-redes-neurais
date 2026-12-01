@@ -6,7 +6,8 @@ Atende aos Requisitos RF1 até RF12 e seções 6 a 10 do enunciado.
 
 import os
 import traceback
-from flask import Flask, render_template, request, send_file, jsonify
+from datetime import datetime
+from flask import Flask, render_template, request, send_file, jsonify, redirect, url_for
 from werkzeug.utils import secure_filename
 
 import dados
@@ -21,14 +22,34 @@ app.config['MAX_CONTENT_LENGTH'] = 32 * 1024 * 1024  # Limite de 32MB para uploa
 
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
-# Armazena em memória o último experimento para download instantâneo do PDF do teste
+# Armazena em memória o último experimento e o histórico da sessão
 ULTIMO_EXPERIMENTO = {'config': None, 'resultado': None}
+HISTORICO_ANALISES = []
+HISTORICO_SEQ = 0
+
+
+def _resumo_historico():
+    return [
+        {
+            'id': item['id'],
+            'hora': item['hora'],
+            'modelo': item['modelo'],
+            'base': item['base'],
+            'ativacao': item['ativacao'],
+            'epocas': item['epocas'],
+            'taxa_aprendizado': item['taxa_aprendizado'],
+            'acc_teste': item['acc_teste'],
+        }
+        for item in HISTORICO_ANALISES
+    ]
 
 
 @app.route('/', methods=['GET', 'POST'])
 def index():
+    global HISTORICO_SEQ
     resultado = None
     erro = None
+    historico_ativo_id = None
 
     # Parâmetros padrão do formulário
     config = {
@@ -45,7 +66,6 @@ def index():
         'kernel_size': 3,
         'feat_x': 0,
         'feat_y': 1,
-        'atributos_selecionados': None,
     }
 
     if request.method == 'POST':
@@ -74,11 +94,6 @@ def index():
             feat_x = int(request.form.get('feat_x', 0))
             feat_y = int(request.form.get('feat_y', 1))
 
-            atributos_selecionados = None
-            if request.form.get('atributos_controle_presente') == '1' and base_nome != 'digits':
-                atributos_raw = request.form.getlist('atributos_selecionados')
-                atributos_selecionados = [int(a) for a in atributos_raw if a.strip().isdigit()]
-
             # Atualiza config para manter preenchido na tela
             config.update({
                 'modelo': modelo_tipo,
@@ -94,7 +109,6 @@ def index():
                 'kernel_size': kernel_size,
                 'feat_x': feat_x,
                 'feat_y': feat_y,
-                'atributos_selecionados': atributos_selecionados,
             })
 
             # Processamento de Upload de CSV (RF2)
@@ -118,8 +132,7 @@ def index():
                 nome_base=base_nome,
                 arquivo_upload=caminho_upload,
                 teste_prop=teste_prop,
-                semente=semente,
-                atributos_selecionados=atributos_selecionados
+                semente=semente
             )
 
             # Validação rigorosa de compatibilidade (RF12)
@@ -225,15 +238,11 @@ def index():
             grafico_mapa_mlp = None
             grafico_filtros_cnn = None
 
-            if modelo_tipo == 'perceptron' and X_train.shape[1] >= 2:
-                # Mapeia índices originais caso o usuário tenha filtrado os atributos
+            if modelo_tipo == 'perceptron':
+                # Garante índices válidos para os dois atributos
                 num_feats = X_train.shape[1]
-                if atributos_selecionados:
-                    idx_x = atributos_selecionados.index(feat_x) if feat_x in atributos_selecionados else 0
-                    idx_y = atributos_selecionados.index(feat_y) if feat_y in atributos_selecionados else (1 if num_feats > 1 else 0)
-                else:
-                    idx_x = min(feat_x, num_feats - 1)
-                    idx_y = min(feat_y, num_feats - 1)
+                idx_x = min(feat_x, num_feats - 1)
+                idx_y = min(feat_y, num_feats - 1)
                 if idx_x == idx_y:
                     idx_y = (idx_x + 1) % num_feats
 
@@ -280,13 +289,55 @@ def index():
             ULTIMO_EXPERIMENTO['config'] = dict(config)
             ULTIMO_EXPERIMENTO['resultado'] = resultado
 
+            HISTORICO_SEQ += 1
+            HISTORICO_ANALISES.insert(0, {
+                'id': HISTORICO_SEQ,
+                'hora': datetime.now().strftime('%H:%M:%S'),
+                'modelo': modelo_tipo.upper(),
+                'base': base_nome.upper(),
+                'ativacao': ativacao.upper(),
+                'epocas': epocas,
+                'taxa_aprendizado': taxa_aprendizado,
+                'acc_teste': resultado['acc_teste'],
+                'config': dict(config),
+                'resultado': resultado,
+            })
+            del HISTORICO_ANALISES[15:]
+            historico_ativo_id = HISTORICO_SEQ
+
         except dados.DadosInvalidosError as e:
             erro = str(e)
         except Exception as e:
             traceback.print_exc()
             erro = f"Ocorreu um erro inesperado durante o processamento: {str(e)}"
+    else:
+        hist_id_str = request.args.get('historico_id')
+        if hist_id_str and hist_id_str.isdigit():
+            hist_id = int(hist_id_str)
+            for item in HISTORICO_ANALISES:
+                if item['id'] == hist_id:
+                    config = dict(item['config'])
+                    resultado = item['resultado']
+                    historico_ativo_id = item['id']
+                    ULTIMO_EXPERIMENTO['config'] = dict(config)
+                    ULTIMO_EXPERIMENTO['resultado'] = resultado
+                    break
 
-    return render_template('index.html', config=config, resultado=resultado, erro=erro)
+    return render_template(
+        'index.html',
+        config=config,
+        resultado=resultado,
+        erro=erro,
+        historico_lista=_resumo_historico(),
+        historico_ativo_id=historico_ativo_id
+    )
+
+
+@app.route('/limpar_historico', methods=['GET'])
+def limpar_historico():
+    """Limpa a lista de histórico de análises da sessão em memória."""
+    HISTORICO_ANALISES.clear()
+    return redirect(url_for('index'))
 
 
 @app.route('/download_relatorio', methods=['GET'])

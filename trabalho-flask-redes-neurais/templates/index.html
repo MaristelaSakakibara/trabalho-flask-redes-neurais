@@ -119,6 +119,35 @@
                     </svg>
                     <span>PDF Geral</span>
                 </a>
+
+                <div class="nav-section-label sidebar-history-header" style="margin-top: 1.5rem;">
+                    <span>Histórico de Análises</span>
+                    {% if historico_lista %}
+                    <a href="{{ url_for('limpar_historico') }}" class="history-clear-link" title="Limpar histórico da sessão">Limpar</a>
+                    {% endif %}
+                </div>
+                {% if historico_lista %}
+                <div class="sidebar-history-list">
+                    {% for item in historico_lista %}
+                    <a href="{{ url_for('index', historico_id=item.id) }}#workbench-results"
+                       class="history-nav-item {% if historico_ativo_id == item.id %}active{% endif %}"
+                       title="{{ item.modelo }} • {{ item.base }} • {{ item.ativacao }} • {{ item.epocas }} épocas (η={{ item.taxa_aprendizado }})">
+                        <div class="history-item-top">
+                            <span class="history-model-tag">#{{ item.id }} {{ item.modelo }}</span>
+                            <span class="history-acc-tag">{{ item.acc_teste }}</span>
+                        </div>
+                        <div class="history-item-sub">
+                            <span>{{ item.base }} • {{ item.ativacao }}</span>
+                            <span>{{ item.hora }}</span>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="sidebar-history-empty">
+                    Nenhuma análise registrada ainda.
+                </div>
+                {% endif %}
             </nav>
 
             <div class="sidebar-status-box">
