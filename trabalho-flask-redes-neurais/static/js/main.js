@@ -664,7 +664,7 @@ function inicializarCanvasDigito() {
         e.preventDefault();
         const p = getPos(e);
         ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 20;
+        ctx.lineWidth = 26;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         ctx.lineTo(p.x, p.y);
@@ -715,16 +715,83 @@ function atualizarPreview8x8() {
     const dst = document.getElementById('img-preview-8x8');
     if (!src || !dst) return [];
 
-    const ctxDst = dst.getContext('2d');
-    ctxDst.clearRect(0, 0, 8, 8);
-    ctxDst.drawImage(src, 0, 0, 8, 8);
+    const w = src.width;
+    const h = src.height;
+    const ctxSrc = src.getContext('2d');
+    const srcData = ctxSrc.getImageData(0, 0, w, h).data;
 
-    const imgData = ctxDst.getImageData(0, 0, 8, 8);
-    const pixels = [];
-    for (let i = 0; i < imgData.data.length; i += 4) {
-        const lum = (0.299 * imgData.data[i] + 0.587 * imgData.data[i + 1] + 0.114 * imgData.data[i + 2]) / 255.0;
-        pixels.push(Number(lum.toFixed(4)));
+    // 1. Encontra o bounding box dos traços desenhados
+    let minX = w, minY = h, maxX = -1, maxY = -1;
+    const lumGrid = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+            const idx = (y * w + x) * 4;
+            const lum = (0.299 * srcData[idx] + 0.587 * srcData[idx + 1] + 0.114 * srcData[idx + 2]) / 255.0;
+            lumGrid[y * w + x] = lum;
+            if (lum > 0.1) {
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+            }
+        }
     }
+
+    const ctxDst = dst.getContext('2d');
+    const outImg = ctxDst.createImageData(8, 8);
+    const pixels = new Array(64).fill(0);
+
+    if (maxX >= minX && maxY >= minY) {
+        // 2. Centraliza o dígito em uma caixa quadrada com margem (~12%) igual ao load_digits
+        const bw = maxX - minX + 1;
+        const bh = maxY - minY + 1;
+        const side = Math.max(bw, bh) * 1.24;
+        const cx = (minX + maxX) / 2.0;
+        const cy = (minY + maxY) / 2.0;
+        const startX = cx - side / 2.0;
+        const startY = cy - side / 2.0;
+        const cell = side / 8.0;
+
+        // 3. Média por blocos 8x8 (box-filter idêntico ao dataset Digits 8x8)
+        let maxBlock = 0;
+        for (let gy = 0; gy < 8; gy++) {
+            for (let gx = 0; gx < 8; gx++) {
+                const x0 = Math.max(0, Math.floor(startX + gx * cell));
+                const x1 = Math.min(w, Math.ceil(startX + (gx + 1) * cell));
+                const y0 = Math.max(0, Math.floor(startY + gy * cell));
+                const y1 = Math.min(h, Math.ceil(startY + (gy + 1) * cell));
+                let sum = 0;
+                let count = 0;
+                for (let py = y0; py < y1; py++) {
+                    for (let px = x0; px < x1; px++) {
+                        sum += lumGrid[py * w + px];
+                        count++;
+                    }
+                }
+                const avg = count > 0 ? sum / count : 0;
+                pixels[gy * 8 + gx] = avg;
+                if (avg > maxBlock) maxBlock = avg;
+            }
+        }
+
+        // 4. Normaliza pico para [0, 1] e desenha miniatura 8x8 real
+        const norm = maxBlock > 0 ? maxBlock : 1.0;
+        for (let i = 0; i < 64; i++) {
+            const v = Math.min(1.0, pixels[i] / norm);
+            pixels[i] = Number(v.toFixed(4));
+            const byte = Math.round(v * 255);
+            outImg.data[i * 4] = byte;
+            outImg.data[i * 4 + 1] = byte;
+            outImg.data[i * 4 + 2] = byte;
+            outImg.data[i * 4 + 3] = 255;
+        }
+    } else {
+        for (let i = 0; i < 64; i++) {
+            outImg.data[i * 4 + 3] = 255;
+        }
+    }
+
+    ctxDst.putImageData(outImg, 0, 0);
     return pixels;
 }
 

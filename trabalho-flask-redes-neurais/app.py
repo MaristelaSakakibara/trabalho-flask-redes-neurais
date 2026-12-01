@@ -549,10 +549,10 @@ def _obter_modelo_imagem():
     if MODELO_DIGITS_CACHE is None:
         d = dados.carregar_base(nome_base='digits', teste_prop=0.20, semente=42)
         cnn = modelos.CNNModel(
-            num_filtros=8,
+            num_filtros=16,
             kernel_size=3,
             taxa_aprendizado=0.01,
-            epocas=12,
+            epocas=25,
             batch_size=32,
             ativacao='relu',
             semente=42
