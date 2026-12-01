@@ -87,6 +87,8 @@ function atualizarInterfaceBase() {
     const base = selBase.value;
     const modelo = selModelo.value;
     const grupoUpload = document.getElementById('grupo-upload');
+    const grupoAtributos = document.getElementById('grupo-atributos-avaliacao');
+    const flagAtributos = document.getElementById('atributos_controle_presente');
 
     if (base === 'upload') {
         grupoUpload.style.display = 'block';
@@ -94,11 +96,21 @@ function atualizarInterfaceBase() {
         grupoUpload.style.display = 'none';
     }
 
+    if (grupoAtributos && flagAtributos) {
+        if (base === 'digits') {
+            grupoAtributos.style.display = 'none';
+            flagAtributos.value = '0';
+        } else {
+            grupoAtributos.style.display = 'block';
+            flagAtributos.value = '1';
+        }
+    }
+
     if (modelo === 'cnn' && base !== 'digits') {
         alert("Aviso Científico: A Rede Convolucional (CNN) requer matrizes bidimensionais (imagens, ex.: Dígitos 8x8). Para dados tabulares unidimensionais, utilize o Perceptron ou o MLP.");
     }
 
-    // Carrega dinamicamente a lista de atributos para os seletores 2D da fronteira
+    // Carrega dinamicamente a lista de atributos para os seletores 2D e checklist
     if (base !== 'upload') {
         fetch(`/api/atributos?base=${base}`)
             .then(res => res.json())
@@ -114,26 +126,63 @@ function atualizarInterfaceBase() {
 function popularSeletoresAtributos(atributos) {
     const selX = document.getElementById('feat_x');
     const selY = document.getElementById('feat_y');
-    if (!selX || !selY) return;
+    const listaCheck = document.getElementById('lista-atributos-check');
+    const selBase = document.getElementById('base');
 
-    const valX = parseInt(selX.value) || 0;
-    const valY = parseInt(selY.value) || 1;
+    if (selX && selY) {
+        const valX = parseInt(selX.value) || 0;
+        const valY = parseInt(selY.value) || 1;
 
-    selX.innerHTML = '';
-    selY.innerHTML = '';
+        selX.innerHTML = '';
+        selY.innerHTML = '';
 
-    atributos.forEach((attr, idx) => {
-        const optX = document.createElement('option');
-        optX.value = idx;
-        optX.textContent = `${idx + 1}. ${attr}`;
-        if (idx === valX) optX.selected = true;
-        selX.appendChild(optX);
+        atributos.forEach((attr, idx) => {
+            const optX = document.createElement('option');
+            optX.value = idx;
+            optX.textContent = `${idx + 1}. ${attr}`;
+            if (idx === valX) optX.selected = true;
+            selX.appendChild(optX);
 
-        const optY = document.createElement('option');
-        optY.value = idx;
-        optY.textContent = `${idx + 1}. ${attr}`;
-        if (idx === valY) optY.selected = true;
-        selY.appendChild(optY);
+            const optY = document.createElement('option');
+            optY.value = idx;
+            optY.textContent = `${idx + 1}. ${attr}`;
+            if (idx === valY) optY.selected = true;
+            selY.appendChild(optY);
+        });
+    }
+
+    if (listaCheck) {
+        listaCheck.innerHTML = '';
+        const usarSalvos = (
+            typeof CONFIG_INICIAL !== 'undefined' &&
+            Array.isArray(CONFIG_INICIAL.atributos_selecionados) &&
+            selBase && selBase.value === CONFIG_INICIAL.base
+        );
+
+        atributos.forEach((attr, idx) => {
+            const label = document.createElement('label');
+            label.className = 'attr-chip-check';
+
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.name = 'atributos_selecionados';
+            cb.value = idx;
+            cb.checked = usarSalvos ? CONFIG_INICIAL.atributos_selecionados.includes(idx) : true;
+
+            const span = document.createElement('span');
+            span.textContent = attr;
+
+            label.appendChild(cb);
+            label.appendChild(span);
+            listaCheck.appendChild(label);
+        });
+    }
+}
+
+function selecionarTodosAtributos(marcar) {
+    const checkboxes = document.querySelectorAll('#lista-atributos-check input[type="checkbox"]');
+    checkboxes.forEach(cb => {
+        cb.checked = !!marcar;
     });
 }
 

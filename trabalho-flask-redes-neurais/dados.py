@@ -26,7 +26,8 @@ def carregar_base(
     nome_base: str,
     arquivo_upload: str = None,
     teste_prop: float = 0.25,
-    semente: int = 42
+    semente: int = 42,
+    atributos_selecionados: list = None
 ):
     """Carrega a base especificada, divide em treino/teste e aplica pré-processamento estrito.
     
@@ -125,6 +126,17 @@ def carregar_base(
 
     if num_classes < 2:
         raise DadosInvalidosError("A base de dados deve possuir no mínimo duas classes distintas.")
+
+    # Filtragem opcional de atributos escolhidos pelo usuário (bases tabulares)
+    if atributos_selecionados is not None and tipo_base != 'imagem':
+        indices_validos = []
+        for idx in atributos_selecionados:
+            if isinstance(idx, int) and 0 <= idx < X.shape[1] and idx not in indices_validos:
+                indices_validos.append(idx)
+        if not indices_validos:
+            raise DadosInvalidosError("Selecione pelo menos 1 atributo válido para avaliar o modelo.")
+        X = X[:, indices_validos]
+        nomes_atributos = [nomes_atributos[i] for i in indices_validos]
 
     # Divisão treino e teste com estratificação para manter distribuição
     try:

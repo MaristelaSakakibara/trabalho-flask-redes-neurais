@@ -45,6 +45,7 @@ def index():
         'kernel_size': 3,
         'feat_x': 0,
         'feat_y': 1,
+        'atributos_selecionados': None,
     }
 
     if request.method == 'POST':
@@ -73,6 +74,11 @@ def index():
             feat_x = int(request.form.get('feat_x', 0))
             feat_y = int(request.form.get('feat_y', 1))
 
+            atributos_selecionados = None
+            if request.form.get('atributos_controle_presente') == '1' and base_nome != 'digits':
+                atributos_raw = request.form.getlist('atributos_selecionados')
+                atributos_selecionados = [int(a) for a in atributos_raw if a.strip().isdigit()]
+
             # Atualiza config para manter preenchido na tela
             config.update({
                 'modelo': modelo_tipo,
@@ -88,6 +94,7 @@ def index():
                 'kernel_size': kernel_size,
                 'feat_x': feat_x,
                 'feat_y': feat_y,
+                'atributos_selecionados': atributos_selecionados,
             })
 
             # Processamento de Upload de CSV (RF2)
@@ -111,7 +118,8 @@ def index():
                 nome_base=base_nome,
                 arquivo_upload=caminho_upload,
                 teste_prop=teste_prop,
-                semente=semente
+                semente=semente,
+                atributos_selecionados=atributos_selecionados
             )
 
             # Validação rigorosa de compatibilidade (RF12)
@@ -217,11 +225,15 @@ def index():
             grafico_mapa_mlp = None
             grafico_filtros_cnn = None
 
-            if modelo_tipo == 'perceptron':
-                # Garante índices válidos para os dois atributos
+            if modelo_tipo == 'perceptron' and X_train.shape[1] >= 2:
+                # Mapeia índices originais caso o usuário tenha filtrado os atributos
                 num_feats = X_train.shape[1]
-                idx_x = min(feat_x, num_feats - 1)
-                idx_y = min(feat_y, num_feats - 1)
+                if atributos_selecionados:
+                    idx_x = atributos_selecionados.index(feat_x) if feat_x in atributos_selecionados else 0
+                    idx_y = atributos_selecionados.index(feat_y) if feat_y in atributos_selecionados else (1 if num_feats > 1 else 0)
+                else:
+                    idx_x = min(feat_x, num_feats - 1)
+                    idx_y = min(feat_y, num_feats - 1)
                 if idx_x == idx_y:
                     idx_y = (idx_x + 1) % num_feats
 
