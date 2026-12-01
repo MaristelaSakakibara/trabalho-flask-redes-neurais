@@ -742,24 +742,26 @@ function atualizarPreview8x8() {
     const pixels = new Array(64).fill(0);
 
     if (maxX >= minX && maxY >= minY) {
-        // 2. Centraliza o dígito em uma caixa quadrada com margem (~12%) igual ao load_digits
+        // 2. Preenche as 8 linhas verticais (igual ao load_digits) e centraliza na largura
         const bw = maxX - minX + 1;
         const bh = maxY - minY + 1;
-        const side = Math.max(bw, bh) * 1.24;
+        const sideY = bh * 1.0;
+        const sideX = Math.max(bw * 1.25, bh * 0.90);
         const cx = (minX + maxX) / 2.0;
         const cy = (minY + maxY) / 2.0;
-        const startX = cx - side / 2.0;
-        const startY = cy - side / 2.0;
-        const cell = side / 8.0;
+        const startX = cx - sideX / 2.0;
+        const startY = cy - sideY / 2.0;
+        const cellX = sideX / 8.0;
+        const cellY = sideY / 8.0;
 
         // 3. Média por blocos 8x8 (box-filter idêntico ao dataset Digits 8x8)
         let maxBlock = 0;
         for (let gy = 0; gy < 8; gy++) {
             for (let gx = 0; gx < 8; gx++) {
-                const x0 = Math.max(0, Math.floor(startX + gx * cell));
-                const x1 = Math.min(w, Math.ceil(startX + (gx + 1) * cell));
-                const y0 = Math.max(0, Math.floor(startY + gy * cell));
-                const y1 = Math.min(h, Math.ceil(startY + (gy + 1) * cell));
+                const x0 = Math.max(0, Math.floor(startX + gx * cellX));
+                const x1 = Math.min(w, Math.ceil(startX + (gx + 1) * cellX));
+                const y0 = Math.max(0, Math.floor(startY + gy * cellY));
+                const y1 = Math.min(h, Math.ceil(startY + (gy + 1) * cellY));
                 let sum = 0;
                 let count = 0;
                 for (let py = y0; py < y1; py++) {
