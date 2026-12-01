@@ -154,6 +154,11 @@ def index():
             X_test = dados_carregados['X_test']
             y_test = dados_carregados['y_test']
 
+            # Se base de imagens (ex: Digits 8x8) alimentar Perceptron ou MLP, achata os pixels (Seção 4)
+            if modelo_tipo in ('perceptron', 'mlp') and X_train.ndim > 2:
+                X_train = X_train.reshape((X_train.shape[0], -1))
+                X_test = X_test.reshape((X_test.shape[0], -1))
+
             if modelo_tipo == 'perceptron':
                 modelo_instancia = modelos.PerceptronNumPy(
                     taxa_aprendizado=taxa_aprendizado,
@@ -290,7 +295,7 @@ def index():
                 'grafico_filtros_cnn': grafico_filtros_cnn,
                 'nomes_atributos': dados_carregados['nomes_atributos'],
                 'tipo_base': dados_carregados['tipo_base'],
-                'amostra_padrao': [round(float(v), 4) for v in dados_carregados['X_test_raw'][0]],
+                'amostra_padrao': [round(float(v), 4) for v in np.asarray(dados_carregados['X_test_raw'][0]).flatten()],
             }
             fator_escala = 1.0
             if dados_carregados['tipo_base'] == 'imagem':
