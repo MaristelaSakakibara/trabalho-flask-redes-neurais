@@ -160,6 +160,7 @@ function sincronizarNavegacao(idAbaOuSecao, elementoClicado) {
         const mapaNav = {
             'config': 'nav-config',
             'upload': 'nav-upload',
+            'imagens': 'nav-imagens',
             'aba-metricas': 'nav-metricas',
             'aba-pesos': 'nav-pesos',
             'aba-especifica': 'nav-especifica',
@@ -212,6 +213,25 @@ function focarConfig(evt) {
     const configSec = document.getElementById('workbench-config');
     if (configSec) {
         configSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}
+
+function abrirAnalisadorImagens(evt) {
+    if (evt) evt.preventDefault();
+    sincronizarNavegacao('imagens', document.getElementById('nav-imagens'));
+
+    const sec = document.getElementById('workbench-imagens');
+    if (sec) {
+        sec.style.display = 'block';
+        inicializarCanvasDigito();
+        sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}
+
+function fecharAnalisadorImagens() {
+    const sec = document.getElementById('workbench-imagens');
+    if (sec) {
+        sec.style.display = 'none';
     }
 }
 
@@ -602,6 +622,200 @@ function preverNovaAmostra() {
         if (btn) {
             btn.disabled = false;
             btn.textContent = 'Classificar Amostra';
+        }
+    });
+}
+
+// ==========================================================================
+// ANALISADOR DE IMAGENS (DESENHO / UPLOAD -> MATRIZ 8x8 -> RECONHECIMENTO)
+// ==========================================================================
+let _canvasInicializado = false;
+let _desenhando = false;
+
+function inicializarCanvasDigito() {
+    if (_canvasInicializado) return;
+    const canvas = document.getElementById('img-draw-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+            x: (clientX - rect.left) * (canvas.width / rect.width),
+            y: (clientY - rect.top) * (canvas.height / rect.height)
+        };
+    };
+
+    const iniciar = (e) => {
+        e.preventDefault();
+        _desenhando = true;
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+    };
+
+    const mover = (e) => {
+        if (!_desenhando) return;
+        e.preventDefault();
+        const p = getPos(e);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 20;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        atualizarPreview8x8();
+    };
+
+    const parar = () => {
+        if (_desenhando) {
+            _desenhando = false;
+            ctx.beginPath();
+            atualizarPreview8x8();
+        }
+    };
+
+    canvas.addEventListener('mousedown', iniciar);
+    canvas.addEventListener('mousemove', mover);
+    window.addEventListener('mouseup', parar);
+
+    canvas.addEventListener('touchstart', iniciar, { passive: false });
+    canvas.addEventListener('touchmove', mover, { passive: false });
+    window.addEventListener('touchend', parar);
+
+    _canvasInicializado = true;
+    atualizarPreview8x8();
+}
+
+function limparCanvasDigito() {
+    const canvas = document.getElementById('img-draw-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const fileInput = document.getElementById('img-upload-file');
+    if (fileInput) fileInput.value = '';
+    atualizarPreview8x8();
+    const resBox = document.getElementById('img-resultado-box');
+    if (resBox) {
+        resBox.className = 'img-result-placeholder';
+        resBox.innerHTML = 'Desenhe um número de <strong>0 a 9</strong> no quadro preto ao lado (ou envie uma imagem) e clique em <strong>Reconhecer Dígito</strong>.';
+    }
+}
+
+function atualizarPreview8x8() {
+    const src = document.getElementById('img-draw-canvas');
+    const dst = document.getElementById('img-preview-8x8');
+    if (!src || !dst) return [];
+
+    const ctxDst = dst.getContext('2d');
+    ctxDst.clearRect(0, 0, 8, 8);
+    ctxDst.drawImage(src, 0, 0, 8, 8);
+
+    const imgData = ctxDst.getImageData(0, 0, 8, 8);
+    const pixels = [];
+    for (let i = 0; i < imgData.data.length; i += 4) {
+        const lum = (0.299 * imgData.data[i] + 0.587 * imgData.data[i + 1] + 0.114 * imgData.data[i + 2]) / 255.0;
+        pixels.push(Number(lum.toFixed(4)));
+    }
+    return pixels;
+}
+
+function carregarImagemNoCanvas(evt) {
+    const file = evt.target.files && evt.target.files[0];
+    if (!file) return;
+    inicializarCanvasDigito();
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+            const canvas = document.getElementById('img-draw-canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+            // Detecta se a imagem enviada tem fundo claro (papel branco) e inverte para traço branco em fundo preto
+            const d = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const cantos = [0, (canvas.width - 1) * 4, ((canvas.height - 1) * canvas.width) * 4];
+            let somaBorda = 0;
+            cantos.forEach(idx => {
+                somaBorda += (d.data[idx] + d.data[idx + 1] + d.data[idx + 2]) / 3;
+            });
+            if ((somaBorda / cantos.length) > 128) {
+                for (let i = 0; i < d.data.length; i += 4) {
+                    d.data[i] = 255 - d.data[i];
+                    d.data[i + 1] = 255 - d.data[i + 1];
+                    d.data[i + 2] = 255 - d.data[i + 2];
+                }
+                ctx.putImageData(d, 0, 0);
+            }
+            atualizarPreview8x8();
+        };
+        img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+function reconhecerDigito() {
+    const pixels = atualizarPreview8x8();
+    const resBox = document.getElementById('img-resultado-box');
+    const btn = document.getElementById('btn-reconhecer-digito');
+    if (!resBox) return;
+
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Analisando...';
+    }
+
+    fetch('/api/analisar_imagem', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pixels })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.status === 'sucesso') {
+            resBox.className = 'img-result-card';
+            const barras = (data.top3 || []).map(item => `
+                <div class="img-prob-row">
+                    <span class="img-prob-digit">Dígito ${item.digito}</span>
+                    <div class="img-prob-track"><div class="img-prob-fill" style="width: ${item.prob_pct}%;"></div></div>
+                    <span class="img-prob-pct">${item.prob_pct}%</span>
+                </div>
+            `).join('');
+            resBox.innerHTML = `
+                <div class="img-res-header">
+                    <div>
+                        <span class="img-res-kicker">Número Reconhecido</span>
+                        <div class="img-res-model">Modelo: ${data.modelo_usado}</div>
+                    </div>
+                    <div class="img-res-big-digit">${data.digito_previsto}</div>
+                </div>
+                <div class="img-prob-list">${barras}</div>
+            `;
+        } else {
+            resBox.className = 'sim-result-box sim-result-err';
+            resBox.innerHTML = `<strong>Aviso:</strong> ${data.mensagem}`;
+        }
+    })
+    .catch(err => {
+        resBox.className = 'sim-result-box sim-result-err';
+        resBox.innerHTML = '<strong>Erro:</strong> falha ao comunicar com o servidor.';
+        console.error(err);
+    })
+    .finally(() => {
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'Reconhecer Dígito';
         }
     });
 }

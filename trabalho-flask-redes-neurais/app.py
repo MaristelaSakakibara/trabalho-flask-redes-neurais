@@ -534,5 +534,89 @@ def api_prever():
         return jsonify({'status': 'erro', 'mensagem': f'Falha ao classificar amostra: {str(e)}'}), 500
 
 
+MODELO_DIGITS_CACHE = None
+
+
+def _obter_modelo_imagem():
+    """Retorna o modelo de imagem da sessão atual ou treina/reutiliza uma CNN 8x8 padrão."""
+    global MODELO_DIGITS_CACHE
+    inf = ULTIMO_EXPERIMENTO.get('inferencia')
+    cfg = ULTIMO_EXPERIMENTO.get('config')
+
+    if inf and cfg and inf.get('tipo_base') == 'imagem':
+        return inf['modelo_instancia'], cfg.get('modelo', 'cnn').lower(), f"{cfg.get('modelo', 'CNN').upper()} (seu treino atual)"
+
+    if MODELO_DIGITS_CACHE is None:
+        d = dados.carregar_base(nome_base='digits', teste_prop=0.20, semente=42)
+        cnn = modelos.CNNModel(
+            num_filtros=8,
+            kernel_size=3,
+            taxa_aprendizado=0.01,
+            epocas=12,
+            batch_size=32,
+            ativacao='relu',
+            semente=42
+        )
+        cnn.fit(d['X_train'], d['y_train'], d['X_test'], d['y_test'])
+        MODELO_DIGITS_CACHE = cnn
+
+    return MODELO_DIGITS_CACHE, 'cnn', 'CNN 8×8 (pré-treinada)'
+
+
+@app.route('/api/analisar_imagem', methods=['POST'])
+def api_analisar_imagem():
+    """Reconhece dígitos manuscritos a partir de uma matriz 8x8 normalizada em [0, 1]."""
+    try:
+        import torch
+        payload = request.get_json(silent=True) or {}
+        pixels = payload.get('pixels', [])
+        if len(pixels) != 64:
+            return jsonify({'status': 'erro', 'mensagem': 'A imagem deve conter exatamente 64 pixels (8×8).'}), 400
+
+        arr = np.clip(np.array([float(p) for p in pixels], dtype=np.float32), 0.0, 1.0)
+        if float(np.max(arr)) <= 0.01:
+            return jsonify({'status': 'erro', 'mensagem': 'Desenhe um dígito ou envie uma imagem antes de analisar.'}), 400
+
+        modelo_inst, tipo_mod, desc_modelo = _obter_modelo_imagem()
+
+        if tipo_mod == 'cnn':
+            X_in = arr.reshape((1, 1, 8, 8))
+            modelo_inst.model.eval()
+            with torch.no_grad():
+                logits = modelo_inst.model(torch.tensor(X_in, dtype=torch.float32))
+                probs = torch.softmax(logits, dim=1).cpu().numpy()[0]
+        elif tipo_mod == 'mlp':
+            X_in = arr.reshape((1, 64))
+            modelo_inst.model.eval()
+            with torch.no_grad():
+                logits = modelo_inst.model(torch.tensor(X_in, dtype=torch.float32))
+                probs = torch.softmax(logits, dim=1).cpu().numpy()[0]
+        else:
+            X_in = arr.reshape((1, 64))
+            raw = modelo_inst.predict_raw(X_in)[0]
+            exp_r = np.exp(raw - np.max(raw))
+            probs = exp_r / np.sum(exp_r)
+
+        top_indices = np.argsort(probs)[::-1][:3]
+        digito_previsto = int(top_indices[0])
+        confianca_pct = round(float(probs[digito_previsto]) * 100.0, 1)
+
+        top3 = [
+            {'digito': int(idx), 'prob_pct': round(float(probs[idx]) * 100.0, 1)}
+            for idx in top_indices
+        ]
+
+        return jsonify({
+            'status': 'sucesso',
+            'digito_previsto': digito_previsto,
+            'confianca_pct': confianca_pct,
+            'modelo_usado': desc_modelo,
+            'top3': top3
+        })
+    except Exception as e:
+        traceback.print_exc()
+        return jsonify({'status': 'erro', 'mensagem': f'Erro ao analisar imagem: {str(e)}'}), 500
+
+
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=5000)

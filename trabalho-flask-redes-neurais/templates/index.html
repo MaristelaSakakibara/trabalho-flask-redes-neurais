@@ -89,6 +89,14 @@
                     </svg>
                     <span>Importar Base CSV</span>
                 </a>
+                <a href="#workbench-imagens" class="nav-item" id="nav-imagens" onclick="abrirAnalisadorImagens(event)" title="Desenhar ou enviar imagem de dígito para reconhecimento">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                    <span>Analisar Imagens</span>
+                </a>
 
                 <div class="nav-section-label" style="margin-top: 1.5rem;">Documentação</div>
                 <a href="#workbench-guia" class="nav-item" id="nav-guia" onclick="abrirGuia(event)" title="Guia do Aluno & Roteiro de Arguição">
@@ -197,6 +205,14 @@
                     </div>
                 </div>
                 <div class="topbar-right">
+                    <button type="button" class="btn-action btn-outline" id="topbar-btn-imagens" onclick="abrirAnalisadorImagens(event)" title="Analisar Imagens (Reconhecimento de Dígitos)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                        <span>Imagens</span>
+                    </button>
                     <button type="button" class="btn-action btn-outline" id="topbar-btn-historico" onclick="abrirHistorico(event)" title="Ver Histórico de Testes da Sessão">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="12" cy="12" r="10"></circle>
@@ -1035,6 +1051,52 @@
                     </div>
                     {% endif %}
 
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- SEÇÃO E: ANALISADOR DE IMAGENS (RECONHECIMENTO DE DÍGITOS)-->
+                <!-- ========================================================= -->
+                <section id="workbench-imagens" class="nl-card guide-full-card" style="display: none;">
+                    <div class="card-header-clean" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
+                        <div class="header-titles">
+                            <span class="section-badge">Visão Computacional • 8×8</span>
+                            <h2>Analisador de Imagens — Reconhecimento de Dígitos (0 a 9)</h2>
+                            <p>Desenhe um dígito à mão ou envie uma imagem (PNG/JPG). A rede neural reduz para 8×8 e identifica o número.</p>
+                        </div>
+                        <button type="button" class="btn-action btn-outline" onclick="fecharAnalisadorImagens()">Fechar</button>
+                    </div>
+
+                    <div class="img-analyzer-grid">
+                        <!-- Coluna Esquerda: Canvas de Desenho + Upload -->
+                        <div class="img-analyzer-left">
+                            <div class="img-canvas-wrap">
+                                <canvas id="img-draw-canvas" width="224" height="224"></canvas>
+                            </div>
+                            <div class="img-controls-row">
+                                <button type="button" class="btn-action btn-outline" onclick="limparCanvasDigito()">Limpar Quadro</button>
+                                <label class="btn-action btn-outline" style="cursor: pointer;">
+                                    <span>Enviar Imagem</span>
+                                    <input type="file" id="img-upload-file" accept="image/*" style="display: none;" onchange="carregarImagemNoCanvas(event)">
+                                </label>
+                                <button type="button" class="btn-action btn-primary-sm" id="btn-reconhecer-digito" onclick="reconhecerDigito()">Reconhecer Dígito</button>
+                            </div>
+                        </div>
+
+                        <!-- Coluna Direita: Miniatura 8x8 + Resultado -->
+                        <div class="img-analyzer-right">
+                            <div class="img-preview-8x8-card">
+                                <div>
+                                    <span class="nl-label">Entrada da Rede (Matriz 8×8)</span>
+                                    <p class="nl-hint" style="margin: 0.25rem 0 0;">Escala de cinza normalizada em [0, 1] — igual à base Digits.</p>
+                                </div>
+                                <canvas id="img-preview-8x8" width="8" height="8" class="img-8x8-zoom"></canvas>
+                            </div>
+
+                            <div id="img-resultado-box" class="img-result-placeholder">
+                                Desenhe um número de <strong>0 a 9</strong> no quadro preto ao lado (ou envie uma imagem) e clique em <strong>Reconhecer Dígito</strong>.
+                            </div>
+                        </div>
+                    </div>
                 </section>
 
                 <!-- ========================================================= -->
