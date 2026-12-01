@@ -720,9 +720,46 @@
                             </div>
                         </div>
 
-                        <!-- ABA 4: TESTAR NOVA AMOSTRA (VALORES POR COLUNA) -->
+                        <!-- ABA 4: TESTAR NOVA AMOSTRA (INTEGRADO AO MODELO DO TESTE) -->
                         <div id="aba-simulador" class="tab-pane">
-                            {% if resultado.nomes_atributos %}
+                            {% if resultado.tipo_base == 'imagem' %}
+                            <div class="nl-card chart-card" id="card-simulador-amostra">
+                                <div class="chart-header">
+                                    <div>
+                                        <h3>Testar Nova Imagem no Modelo Deste Teste ({{ resultado.modelo }})</h3>
+                                        <p>Desenhe um dígito (0 a 9) ou envie uma imagem para testar diretamente no modelo <strong>{{ resultado.modelo }}</strong> recém-treinado nesta sessão.</p>
+                                    </div>
+                                </div>
+                                <div class="img-analyzer-grid">
+                                    <div class="img-analyzer-left">
+                                        <div class="img-canvas-wrap">
+                                            <canvas id="sim-img-draw-canvas" width="224" height="224" style="display:block; border-radius:4px; cursor:crosshair; touch-action:none; background:#000;"></canvas>
+                                        </div>
+                                        <div class="img-controls-row">
+                                            <button type="button" class="btn-action btn-outline" onclick="limparCanvasIntegrado()">Limpar</button>
+                                            <label class="btn-action btn-outline" style="cursor: pointer;">
+                                                <span>Enviar Imagem</span>
+                                                <input type="file" id="sim-img-upload-file" accept="image/*" style="display: none;" onchange="carregarImagemCanvasIntegrado(event)">
+                                            </label>
+                                            <button type="button" class="btn-action btn-primary-sm" id="btn-sim-reconhecer-digito" onclick="reconhecerDigitoIntegrado()">Testar no Modelo</button>
+                                        </div>
+                                    </div>
+                                    <div class="img-analyzer-right">
+                                        <div class="img-preview-8x8-card">
+                                            <div>
+                                                <span class="nl-label">Entrada da Rede (Matriz 8×8)</span>
+                                                <p class="nl-hint" style="margin: 0.25rem 0 0;">Mesmo formato [0, 1] usado no treino deste teste.</p>
+                                            </div>
+                                            <canvas id="sim-img-preview-8x8" width="8" height="8" class="img-8x8-zoom"></canvas>
+                                        </div>
+                                        <div id="sim-img-resultado-box" class="img-result-placeholder">
+                                            Desenhe um número de <strong>0 a 9</strong> ou envie uma foto e clique em <strong>Testar no Modelo</strong>.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {% elif resultado.nomes_atributos %}
                             <div class="nl-card chart-card" id="card-simulador-amostra">
                                 <div class="chart-header" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
                                     <div>

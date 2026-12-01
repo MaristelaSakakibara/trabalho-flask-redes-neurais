@@ -510,6 +510,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const form = document.getElementById('form-treino');
+    if (document.getElementById('sim-img-draw-canvas')) {
+        inicializarCanvasDigito('sim-img-draw-canvas', 'sim-img-preview-8x8');
+    }
     const btnTreinar = document.getElementById('btn-treinar');
     const overlay = document.getElementById('loading-overlay');
     const btnSpinner = document.getElementById('btn-spinner');
@@ -629,12 +632,12 @@ function preverNovaAmostra() {
 // ==========================================================================
 // ANALISADOR DE IMAGENS (DESENHO / UPLOAD -> MATRIZ 8x8 -> RECONHECIMENTO)
 // ==========================================================================
-let _canvasInicializado = false;
+const _canvasInits = {};
 let _desenhando = false;
 
-function inicializarCanvasDigito() {
-    if (_canvasInicializado) return;
-    const canvas = document.getElementById('img-draw-canvas');
+function inicializarCanvasDigito(canvasId = 'img-draw-canvas', previewId = 'img-preview-8x8') {
+    if (_canvasInits[canvasId]) return;
+    const canvas = document.getElementById(canvasId);
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
 
@@ -653,14 +656,14 @@ function inicializarCanvasDigito() {
 
     const iniciar = (e) => {
         e.preventDefault();
-        _desenhando = true;
+        _desenhando = canvasId;
         const p = getPos(e);
         ctx.beginPath();
         ctx.moveTo(p.x, p.y);
     };
 
     const mover = (e) => {
-        if (!_desenhando) return;
+        if (_desenhando !== canvasId) return;
         e.preventDefault();
         const p = getPos(e);
         ctx.strokeStyle = '#ffffff';
@@ -671,14 +674,14 @@ function inicializarCanvasDigito() {
         ctx.stroke();
         ctx.beginPath();
         ctx.moveTo(p.x, p.y);
-        atualizarPreview8x8();
+        atualizarPreview8x8(canvasId, previewId);
     };
 
     const parar = () => {
-        if (_desenhando) {
+        if (_desenhando === canvasId) {
             _desenhando = false;
             ctx.beginPath();
-            atualizarPreview8x8();
+            atualizarPreview8x8(canvasId, previewId);
         }
     };
 
@@ -690,29 +693,29 @@ function inicializarCanvasDigito() {
     canvas.addEventListener('touchmove', mover, { passive: false });
     window.addEventListener('touchend', parar);
 
-    _canvasInicializado = true;
-    atualizarPreview8x8();
+    _canvasInits[canvasId] = true;
+    atualizarPreview8x8(canvasId, previewId);
 }
 
-function limparCanvasDigito() {
-    const canvas = document.getElementById('img-draw-canvas');
+function limparCanvasDigito(canvasId = 'img-draw-canvas', previewId = 'img-preview-8x8', fileId = 'img-upload-file', resBoxId = 'img-resultado-box') {
+    const canvas = document.getElementById(canvasId);
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    const fileInput = document.getElementById('img-upload-file');
+    const fileInput = document.getElementById(fileId);
     if (fileInput) fileInput.value = '';
-    atualizarPreview8x8();
-    const resBox = document.getElementById('img-resultado-box');
+    atualizarPreview8x8(canvasId, previewId);
+    const resBox = document.getElementById(resBoxId);
     if (resBox) {
         resBox.className = 'img-result-placeholder';
         resBox.innerHTML = 'Desenhe um número de <strong>0 a 9</strong> no quadro preto ao lado (ou envie uma imagem) e clique em <strong>Reconhecer Dígito</strong>.';
     }
 }
 
-function atualizarPreview8x8() {
-    const src = document.getElementById('img-draw-canvas');
-    const dst = document.getElementById('img-preview-8x8');
+function atualizarPreview8x8(canvasId = 'img-draw-canvas', previewId = 'img-preview-8x8') {
+    const src = document.getElementById(canvasId);
+    const dst = document.getElementById(previewId);
     if (!src || !dst) return [];
 
     const w = src.width;
@@ -797,16 +800,16 @@ function atualizarPreview8x8() {
     return pixels;
 }
 
-function carregarImagemNoCanvas(evt) {
+function carregarImagemNoCanvas(evt, canvasId = 'img-draw-canvas', previewId = 'img-preview-8x8') {
     const file = evt.target.files && evt.target.files[0];
     if (!file) return;
-    inicializarCanvasDigito();
+    inicializarCanvasDigito(canvasId, previewId);
 
     const reader = new FileReader();
     reader.onload = (e) => {
         const img = new Image();
         img.onload = () => {
-            const canvas = document.getElementById('img-draw-canvas');
+            const canvas = document.getElementById(canvasId);
             const ctx = canvas.getContext('2d');
             ctx.fillStyle = '#000000';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -827,19 +830,20 @@ function carregarImagemNoCanvas(evt) {
                 }
                 ctx.putImageData(d, 0, 0);
             }
-            atualizarPreview8x8();
+            atualizarPreview8x8(canvasId, previewId);
         };
         img.src = e.target.result;
     };
     reader.readAsDataURL(file);
 }
 
-function reconhecerDigito() {
-    const pixels = atualizarPreview8x8();
-    const resBox = document.getElementById('img-resultado-box');
-    const btn = document.getElementById('btn-reconhecer-digito');
+function reconhecerDigito(canvasId = 'img-draw-canvas', previewId = 'img-preview-8x8', resBoxId = 'img-resultado-box', btnId = 'btn-reconhecer-digito') {
+    const pixels = atualizarPreview8x8(canvasId, previewId);
+    const resBox = document.getElementById(resBoxId);
+    const btn = document.getElementById(btnId);
     if (!resBox) return;
 
+    const textoOrig = btn ? btn.textContent : 'Reconhecer Dígito';
     if (btn) {
         btn.disabled = true;
         btn.textContent = 'Analisando...';
@@ -884,7 +888,19 @@ function reconhecerDigito() {
     .finally(() => {
         if (btn) {
             btn.disabled = false;
-            btn.textContent = 'Reconhecer Dígito';
+            btn.textContent = textoOrig;
         }
     });
+}
+
+function limparCanvasIntegrado() {
+    limparCanvasDigito('sim-img-draw-canvas', 'sim-img-preview-8x8', 'sim-img-upload-file', 'sim-img-resultado-box');
+}
+
+function carregarImagemCanvasIntegrado(evt) {
+    carregarImagemNoCanvas(evt, 'sim-img-draw-canvas', 'sim-img-preview-8x8');
+}
+
+function reconhecerDigitoIntegrado() {
+    reconhecerDigito('sim-img-draw-canvas', 'sim-img-preview-8x8', 'sim-img-resultado-box', 'btn-sim-reconhecer-digito');
 }
