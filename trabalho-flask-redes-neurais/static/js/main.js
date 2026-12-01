@@ -79,6 +79,8 @@ function atualizarInterfaceModelo() {
     }
 }
 
+let _atributosInicializados = false;
+
 function atualizarInterfaceBase() {
     const selBase = document.getElementById('base');
     const selModelo = document.getElementById('modelo');
@@ -86,103 +88,62 @@ function atualizarInterfaceBase() {
 
     const base = selBase.value;
     const modelo = selModelo.value;
-    const grupoUpload = document.getElementById('grupo-upload');
-    const grupoAtributos = document.getElementById('grupo-atributos-avaliacao');
-    const flagAtributos = document.getElementById('atributos_controle_presente');
-
-    if (base === 'upload') {
-        grupoUpload.style.display = 'block';
-    } else {
-        grupoUpload.style.display = 'none';
-    }
-
-    if (grupoAtributos && flagAtributos) {
-        if (base === 'digits') {
-            grupoAtributos.style.display = 'none';
-            flagAtributos.value = '0';
-        } else {
-            grupoAtributos.style.display = 'block';
-            flagAtributos.value = '1';
-        }
-    }
 
     if (modelo === 'cnn' && base !== 'digits') {
         alert("Aviso Científico: A Rede Convolucional (CNN) requer matrizes bidimensionais (imagens, ex.: Dígitos 8x8). Para dados tabulares unidimensionais, utilize o Perceptron ou o MLP.");
     }
 
-    // Carrega dinamicamente a lista de atributos para os seletores 2D e checklist
-    if (base !== 'upload') {
-        fetch(`/api/atributos?base=${base}`)
-            .then(res => res.json())
-            .then(data => {
-                if (data.status === 'sucesso') {
-                    popularSeletoresAtributos(data.atributos);
-                }
-            })
-            .catch(err => console.error("Erro ao carregar atributos:", err));
+    // Carrega dinamicamente a lista de atributos para os seletores 2D da fronteira
+    if (base === 'upload') {
+        if (!_atributosInicializados && CONFIG_INICIAL.atributos_iniciais) {
+            popularSeletoresAtributos(CONFIG_INICIAL.atributos_iniciais, true);
+            _atributosInicializados = true;
+        }
+        return;
     }
+
+    fetch(`/api/atributos?base=${encodeURIComponent(base)}`)
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === 'sucesso' && Array.isArray(data.atributos)) {
+                const usarConfigInicial = !_atributosInicializados && base === CONFIG_INICIAL.base;
+                popularSeletoresAtributos(data.atributos, usarConfigInicial);
+                _atributosInicializados = true;
+            }
+        })
+        .catch(err => console.error("Erro ao carregar atributos:", err));
 }
 
-function popularSeletoresAtributos(atributos) {
+function popularSeletoresAtributos(atributos, usarConfigInicial = false) {
     const selX = document.getElementById('feat_x');
     const selY = document.getElementById('feat_y');
-    const listaCheck = document.getElementById('lista-atributos-check');
-    const selBase = document.getElementById('base');
+    if (!selX || !selY || !Array.isArray(atributos) || atributos.length === 0) return;
 
-    if (selX && selY) {
-        const valX = parseInt(selX.value) || 0;
-        const valY = parseInt(selY.value) || 1;
+    const total = atributos.length;
+    let valX = usarConfigInicial ? Number(CONFIG_INICIAL.feat_x) : parseInt(selX.value, 10);
+    let valY = usarConfigInicial ? Number(CONFIG_INICIAL.feat_y) : parseInt(selY.value, 10);
 
-        selX.innerHTML = '';
-        selY.innerHTML = '';
-
-        atributos.forEach((attr, idx) => {
-            const optX = document.createElement('option');
-            optX.value = idx;
-            optX.textContent = `${idx + 1}. ${attr}`;
-            if (idx === valX) optX.selected = true;
-            selX.appendChild(optX);
-
-            const optY = document.createElement('option');
-            optY.value = idx;
-            optY.textContent = `${idx + 1}. ${attr}`;
-            if (idx === valY) optY.selected = true;
-            selY.appendChild(optY);
-        });
+    if (Number.isNaN(valX) || valX < 0 || valX >= total) valX = 0;
+    if (Number.isNaN(valY) || valY < 0 || valY >= total) valY = total > 1 ? 1 : 0;
+    if (total > 1 && valX === valY) {
+        valY = valX === 0 ? 1 : 0;
     }
 
-    if (listaCheck) {
-        listaCheck.innerHTML = '';
-        const usarSalvos = (
-            typeof CONFIG_INICIAL !== 'undefined' &&
-            Array.isArray(CONFIG_INICIAL.atributos_selecionados) &&
-            selBase && selBase.value === CONFIG_INICIAL.base
-        );
+    selX.innerHTML = '';
+    selY.innerHTML = '';
 
-        atributos.forEach((attr, idx) => {
-            const label = document.createElement('label');
-            label.className = 'attr-chip-check';
+    atributos.forEach((attr, idx) => {
+        const optX = document.createElement('option');
+        optX.value = idx;
+        optX.textContent = `${idx + 1}. ${attr}`;
+        if (idx === valX) optX.selected = true;
+        selX.appendChild(optX);
 
-            const cb = document.createElement('input');
-            cb.type = 'checkbox';
-            cb.name = 'atributos_selecionados';
-            cb.value = idx;
-            cb.checked = usarSalvos ? CONFIG_INICIAL.atributos_selecionados.includes(idx) : true;
-
-            const span = document.createElement('span');
-            span.textContent = attr;
-
-            label.appendChild(cb);
-            label.appendChild(span);
-            listaCheck.appendChild(label);
-        });
-    }
-}
-
-function selecionarTodosAtributos(marcar) {
-    const checkboxes = document.querySelectorAll('#lista-atributos-check input[type="checkbox"]');
-    checkboxes.forEach(cb => {
-        cb.checked = !!marcar;
+        const optY = document.createElement('option');
+        optY.value = idx;
+        optY.textContent = `${idx + 1}. ${attr}`;
+        if (idx === valY) optY.selected = true;
+        selY.appendChild(optY);
     });
 }
 

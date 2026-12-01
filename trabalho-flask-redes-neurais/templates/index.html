@@ -336,22 +336,6 @@
                                             </div>
                                         </div>
                                     </div>
-
-                                    <!-- Seletor de Atributos para Avaliar no Treinamento -->
-                                    <div id="grupo-atributos-avaliacao" class="field-wrap" style="margin-top: 1rem;">
-                                        <input type="hidden" name="atributos_controle_presente" id="atributos_controle_presente" value="1">
-                                        <div class="attr-header-row">
-                                            <label class="nl-label" style="margin-bottom: 0;">Atributos para Avaliar</label>
-                                            <div class="attr-quick-actions">
-                                                <button type="button" class="btn-attr-mini" onclick="selecionarTodosAtributos(true)">Todos</button>
-                                                <button type="button" class="btn-attr-mini" onclick="selecionarTodosAtributos(false)">Limpar</button>
-                                            </div>
-                                        </div>
-                                        <div id="lista-atributos-check" class="attr-checklist-box">
-                                            <!-- Preenchido dinamicamente via JS -->
-                                        </div>
-                                        <span class="nl-hint">Marque apenas as colunas da base que deseja usar no treinamento e na análise.</span>
-                                    </div>
                                 </div>
 
                                 <!-- Bloco 3: Função de Ativação -->
@@ -1311,7 +1295,7 @@
             ativacao: "{{ config.ativacao }}",
             feat_x: {{ config.feat_x }},
             feat_y: {{ config.feat_y }},
-            atributos_selecionados: {{ config.atributos_selecionados | tojson }}
+            atributos_iniciais: {{ resultado.nomes_atributos | tojson if resultado and resultado.nomes_atributos else 'null' }}
         };
     </script>
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
